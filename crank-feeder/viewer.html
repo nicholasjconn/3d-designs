@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Crank feeder assembly</title>
+<style>
+:root{--paper:#f5f5ef;--sheet:#fffefa;--ink:#1c302b;--muted:#505f57;--edge:#d6dbd2;--pressed:#214f44;--grid:#d8dfd7;--pla:#4053ab;--tpu:#006d56;--stock:#3c4b52;--reuse:#835220}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{width:min(100%,1540px);margin:auto;padding:26px clamp(14px,3vw,44px) 36px}
+header{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:16px}
+h1{margin:0;font:600 clamp(33px,5vw,54px)/.98 Georgia,serif;letter-spacing:-.044em}
+header p{margin:8px 0 0;color:var(--muted)}
+h2,h3{margin:0;line-height:1.2}
+button{font:inherit;color:inherit;border:1px solid var(--edge);border-radius:7px;background:var(--sheet);cursor:pointer}
+button:focus-visible{outline:3px solid #2d7662;outline-offset:2px}
+button:disabled{cursor:default;opacity:.45}
+button[aria-pressed=true].mode{background:var(--pressed);color:white;border-color:var(--pressed)}
+.modebar{display:flex;gap:6px;flex-wrap:wrap}
+.mode,.action{min-height:35px;padding:5px 12px;font-size:13px;font-weight:650}
+.board{margin:0 auto;background:var(--sheet);border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+.boardbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 15px;border-bottom:1px solid var(--edge)}
+.key{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:12px;font-weight:675}
+.key span::before{content:"";width:8px;height:8px;display:inline-block;background:var(--source);border-radius:50%;margin-right:5px}
+.pla{--source:var(--pla)}.tpu{--source:var(--tpu)}.stock{--source:var(--stock)}.reuse{--source:var(--reuse)}.context{--source:#545e58}
+#view-status{margin:0;font-size:12px;color:var(--muted)}
+#stage{position:relative;isolation:isolate;aspect-ratio:1240/667;overflow:hidden;background-color:#f3f5f0;background-image:radial-gradient(circle,var(--grid) .8px,transparent 1px);background-size:14px 14px}
+#stage[data-mode="assembled"],#stage[data-mode="capped"]{aspect-ratio:1240/560}
+#stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+#stage canvas.render{touch-action:pan-y}
+#stage:not([data-mode="exploded"]) canvas.render{touch-action:none}
+#stage canvas.leaders{pointer-events:none}
+.call{--tag:#4053ab;position:absolute;transform:translate(-50%,-50%);z-index:2;width:max-content;max-width:var(--label-width,16%);display:flex;align-items:center;text-align:left;gap:6px;padding:4px 7px 4px 5px;background:#fffefaf2;border-color:#bfc9bd;border-radius:6px;line-height:1.04}
+.call:hover,.call.active,.line-item:hover,.line-item.active{border-color:var(--tag);background:#ffffff}
+.call.active{outline:2px solid var(--tag);outline-offset:1px}
+.serial{width:19px;height:19px;flex:0 0 19px;border-radius:50%;display:inline-grid;place-content:center;font:700 10px/1 system-ui,sans-serif;background:var(--tag);color:#fff;font-variant-numeric:tabular-nums}
+.call strong{font-size:clamp(10px,1.05vw,14px);font-weight:720;display:block}
+.call small{font-size:clamp(9px,.83vw,11px);font-weight:650;color:var(--source);display:block;margin-top:3px}
+.lane{position:absolute;z-index:1;color:#55655b;letter-spacing:.07em;font-size:clamp(9px,.88vw,12px);font-weight:725;pointer-events:none;white-space:nowrap}
+.lane[hidden],.call[hidden],.orbit-only[hidden],#part-detail[hidden]{display:none}
+.alt{border:1px solid #aab8aa;color:#42574c;background:#f7faf5;border-radius:20px;padding:4px 10px;letter-spacing:0}
+#crank-controls{display:flex;gap:6px}
+#crank-controls[hidden]{display:none}
+#part-detail{display:flex;align-items:center;gap:12px;padding:12px 15px;background:var(--sheet);border-top:1px solid var(--edge)}
+#part-detail strong{font-size:14px}
+#part-detail p{margin:2px 0 0;color:var(--muted);font-size:13px}
+#part-detail button{margin-left:auto}
+.schedule{margin-top:22px}
+.schedule-heading{display:flex;gap:8px 24px;flex-wrap:wrap;align-items:baseline;justify-content:space-between;margin-bottom:9px}
+.schedule h2{font-size:19px}
+.schedule-heading p{margin:0;color:var(--muted);font-size:13px}
+.columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.category{background:var(--sheet);border:1px solid var(--edge);border-radius:10px;padding:12px}
+.category h3{font-size:14px;margin:0 3px 6px}
+.category ul{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.line-item{border-color:transparent;font-size:13px;text-align:left;width:100%;display:flex;gap:8px;padding:5px;align-items:center}
+.line-item.active{border-color:var(--tag)}
+.line-item strong{display:block;font-weight:650}
+.line-item small{color:var(--source);font-size:11px}
+.seal-review{margin-top:21px;border:1px solid var(--edge);border-radius:12px;background:var(--sheet);padding:clamp(12px,2vw,22px)}
+.seal-review h2{font-size:19px;margin-bottom:10px}
+.seal-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:center}
+.seal-layout canvas{display:block;width:100%;max-width:640px;height:auto;background:#f3f5f0;border-radius:9px}
+.seal-layout dl{margin:0;display:grid;gap:10px}
+.seal-layout dt{font-size:15px;font-weight:720}
+.seal-layout dd{margin:2px 0 0;font-size:13px;color:var(--muted)}
+footer{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between;color:var(--muted);margin-top:17px;font-size:12px}
+footer a{color:var(--pressed)}
+@media(max-width:1000px){
+  .call{padding:3px 4px;gap:3px}
+  .serial{width:16px;height:16px;flex-basis:16px;font-size:9px}
+}
+@media(min-width:901px) and (min-height:650px){
+  .board{width:min(100%,calc((100svh - 171px) * 1.859))}
+}
+@media(max-width:900px){
+  .call{padding:0;border:0;background:transparent;transform:translate(-50%,-50%)}
+  .call .words,.lane{display:none}
+  .call .serial{width:18px;height:18px;font-size:9px}
+}
+@media(max-width:770px){
+  main{padding:16px 10px 24px}
+  header{align-items:start;flex-direction:column;gap:9px;margin-bottom:10px}
+  header p{font-size:13px}
+  #stage,#stage[data-mode="assembled"],#stage[data-mode="capped"]{aspect-ratio:1240/785}
+  .columns{grid-template-columns:1fr}
+  .seal-layout{grid-template-columns:1fr}
+  .boardbar{padding:7px 8px}
+  .key{gap:4px 9px;font-size:11px}
+  .category{padding:8px}
+  .category ul{grid-template-columns:1fr 1fr;align-items:start}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Crank feeder</h1><p>Drybox wall mount, squeeze-to-feed drive, and screw-on storage cap.</p></div>
+    <nav class="modebar" aria-label="View">
+      <button class="mode" data-mode="exploded" aria-pressed="true" disabled>Exploded</button>
+      <button class="mode" data-mode="assembled" aria-pressed="false" disabled>Assembled</button>
+      <button class="mode" data-mode="capped" aria-pressed="false" disabled>Cap on</button>
+    </nav>
+  </header>
+  <figure class="board" aria-label="Interactive exploded assembly">
+    <div class="boardbar">
+      <div class="key" aria-label="Material key">
+        <span class="pla">Print PLA</span><span class="tpu">Print TPU 95A</span><span class="stock">Purchased part</span><span class="reuse">Reuse old print</span>
+      </div>
+      <p id="view-status" role="status">Loading the feeder CAD</p>
+      <div id="crank-controls" hidden>
+        <button class="action" id="squeeze" aria-pressed="false">Squeeze arm</button>
+        <button class="action" id="reframe">Reset view</button>
+      </div>
+    </div>
+    <div id="stage" data-mode="exploded"></div>
+    <div id="part-detail" hidden aria-live="polite">
+      <span class="serial"></span>
+      <div><strong></strong><p></p></div>
+      <button class="action" id="clear-selection">Close</button>
+    </div>
+  </figure>
+  <section class="schedule" aria-labelledby="parts-title">
+    <div class="schedule-heading">
+      <h2 id="parts-title">Parts list</h2>
+      <p>The cap uses the printed TPU gasket. Remove the crank to close the cap.</p>
+    </div>
+    <div id="schedule" class="columns"></div>
+  </section>
+  <section class="seal-review" id="cap-seal" aria-labelledby="seal-title">
+    <h2 id="seal-title">How the printed cap gasket seats</h2>
+    <div class="seal-layout">
+      <canvas id="seal-section" width="672" height="290" role="img" aria-label="Section of the seated TPU gasket with the cap removed. The gasket foot hooks under the inside groove lip, leaving the sealing bead above the housing face."></canvas>
+      <dl id="seal-dimensions"></dl>
+    </div>
+  </section>
+  <footer>
+    <span>Prototype CAD. Screw fit, free rotation, and airtightness still need physical checks.</span>
+    <a href="cap-fit-test.zip">Download the cap and gasket test kit</a>
+  </footer>
+</main>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+// Board-space coordinates keep the exploded view legible from its main angle.
+// The assembled views use the original coordinates in the CAD export.
+const W=1240, H=667, SCALE=3.22;
+const catalog=[
+  {name:'Drybox mount & outlet',parts:[
+    ['inlet-tube','Inlet PTFE','stock','#5b7b86',[76,351],[78,263],'4 mm OD × 2.5 mm ID, reused. Enters from inside the drybox and reaches the left guide. The drawn tube is shortened to fit the illustration.'],
+    ['inlet-bushing','Inlet bushing','tpu','#08795d',[157,351],[144,402],'The printed bushing holds the outside of the inlet PTFE at the end of the keyed insert.'],
+    ['wall-nut','Inside locknut','reuse','#94651f',[211,351],[206,308],'Reuse the printed drybox nut. Threads onto the insert from inside the drybox.'],
+    ['wall','Drybox wall','context','#718e97',[284,351],[271,224],'Section of the existing container. The threaded insert passes through its original outlet hole.'],
+    ['wall-seal','Wall O-ring','stock','#36444c',[350,351],[351,280],'Reuse the 22 mm ID × 2 mm molded O-ring. The blue housing seats it against the outside of the wall.'],
+    ['inlet-insert','Keyed wall insert','pla','#9d519d',[428,351],[419,407],'Insert it from the wall side, turn 90°, and draw the unequal keys into their seats with the locknut.'],
+    ['housing','Housing & guides','pla','#2356b6',[627,344],[640,225],'The blue housing includes both PTFE guides, both screw bosses, the cap thread, and the two seal seats. A narrow rib grows from the bed into the underside of the outlet boss.'],
+    ['fitting','Outlet push-fit','stock','#556978',[814,351],[818,294],'Reuse the HANGLIFE PC4-M10 pass-through fitting. The package specifies a tapered PT 1/8 thread.'],
+    ['outlet-tube','Outlet PTFE','stock','#5b7b86',[1004,351],[1044,297],'4 mm OD × 2.5 mm ID, reused. Passes through the push-fit into the right guide. The drawn tube is shortened to fit the illustration.']
+  ]},
+  {name:'Feed mechanism',parts:[
+    ['idler','693ZZ bearing','stock','#587086',[398,508],[378,465],'The 3 × 8 × 4 mm steel bearing is the passive upper roller.'],
+    ['idler-collar','Bearing collar','pla','#ad521c',[278,527],[246,626],'The narrow face clamps the inner race. The outer race is free to rotate.'],
+    ['idler-pin','M3 bearing screw','stock','#4b5861',[158,538],[132,580],'One BelMetric SF3X16SS M3 × 16 countersunk screw from the Harker order.'],
+    ['pivot','M3 pivot screw','stock','#4b5861',[437,588],[420,637],'The second BelMetric SF3X16SS M3 × 16 countersunk screw. It holds the pivot sleeve.'],
+    ['pivot-sleeve','Pivot sleeve','pla','#ad4331',[521,544],[520,580],'The arm turns on this smooth sleeve. The screw tightens against the sleeve.'],
+    ['arm','Squeeze arm','pla','#c46616',[642,528],[644,629],'Lift the orange paddle to engage the drive. Gravity drops the arm and roller clear when released.'],
+    ['drive','Drive roller & key','pla','#22647b',[773,504],[782,570],'The roller prints key-down. The taper under the rim replaces its flat overhang. The rear groove takes the TPU keeper.'],
+    ['drive-keeper','Drive keeper','tpu','#177e68',[852,460],[940,446],'Snap the keeper into the rear shaft groove after sliding the drive roller through the arm. It holds the roller when the crank comes off.'],
+    ['tread','Drive tread','tpu','#08795d',[882,538],[901,616],'The TPU tire grips the filament when you squeeze the arm.'],
+    ['crank','Hand crank','reuse','#986522',[1065,524],[1063,609],'Reuse the printed drybox crank. It slides off the square key before the storage cap goes on.']
+  ]},
+  {name:'Cap & gasket',parts:[
+    ['tpu-gasket','Printed cap gasket','tpu','#08795d',[724,135],[722,39],'Print flat in TPU 95A. The wide foot seats under the retaining lip. The raised bead compresses against the cap.'],
+    ['cap','Screw cap','pla','#6152a8',[1014,152],[997,39],'After removing the crank, screw the cap down to its stop to compress the chosen seal.']
+  ]}
+];
+const source={
+  pla:['PLA','Print PLA'],
+  tpu:['TPU 95A','Print TPU 95A'],
+  stock:['Purchased','Purchased · reuse if on hand'],
+  reuse:['Reuse old print','Reuse the existing print'],
+  context:['Existing container','Existing container']
+};
+const stage=document.querySelector('#stage');
+const status=document.querySelector('#view-status');
+const details=document.querySelector('#part-detail');
+const parts=new Map();
+const modeButtons=[...document.querySelectorAll('[data-mode].mode')];
+const controls=document.querySelector('#crank-controls');
+const squeeze=document.querySelector('#squeeze');
+const reset=document.querySelector('#reframe');
+let mode='exploded', selected=null, pressed=false;
+const params=new URLSearchParams(location.search);
+let wantedMode=['assembled','capped'].includes(params.get('state')) ? params.get('state') : 'exploded';
+if (params.get('state')==='grip') {wantedMode='assembled';pressed=true;}
+if (params.get('state')==='released') wantedMode='assembled';
+
+const scene=new THREE.Scene();
+const camera=new THREE.OrthographicCamera();
+camera.up.set(0,0,1);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setClearColor(0,0);
+renderer.toneMapping=THREE.NeutralToneMapping;
+renderer.domElement.className='render';
+renderer.domElement.setAttribute('aria-label','CAD rendering of the crank feeder');
+stage.append(renderer.domElement);
+const annotations=document.createElement('canvas');
+annotations.className='leaders';
+annotations.setAttribute('aria-hidden','true');
+stage.append(annotations);
+const ctx=annotations.getContext('2d');
+const orbit=new OrbitControls(camera,renderer.domElement);
+orbit.minZoom=.65;
+orbit.maxZoom=3.5;
+orbit.enablePan=false;
+orbit.addEventListener('change',render);
+const studio=new RoomEnvironment();
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(studio,.04).texture;
+scene.environmentIntensity=.64;
+studio.dispose();
+pmrem.dispose();
+scene.add(new THREE.HemisphereLight(0xfafff8,0x6b7e81,.97));
+const mainLight=new THREE.DirectionalLight(0xfff6e6,1.62);
+mainLight.position.set(-80,-145,170);
+scene.add(mainLight);
+const edgeLight=new THREE.DirectionalLight(0xe3eeff,.72);
+edgeLight.position.set(115,15,95);
+scene.add(edgeLight);
+
+const lanes=[
+  ['DRYBOX SIDE',34,205],['PRINTER SIDE',1090,250],
+  ['CAP SEAL · PRINT TPU',552,103,'alt']
+].map(([text,x,y,extra])=>{
+  const label=document.createElement('span');
+  label.className=extra ? 'lane '+extra : 'lane';
+  label.textContent=text;
+  label.style.left=(x/W*100)+'%';
+  label.style.top=(y/H*100)+'%';
+  stage.append(label);
+  return label;
+});
+
+function makeLabel(part,inline) {
+  const button=document.createElement('button');
+  button.className=(inline?'line-item':'call')+' '+part.type;
+  button.style.setProperty('--tag',part.color);
+  button.setAttribute('aria-label',part.name+', '+part.material);
+  button.title=part.name+' · '+part.material;
+  const number=document.createElement('span');
+  number.className='serial';
+  number.textContent=part.number;
+  const words=document.createElement('span');
+  words.className='words';
+  const name=document.createElement('strong');
+  name.textContent=part.name;
+  const material=document.createElement('small');
+  material.textContent=inline?part.fullMaterial:part.material;
+  words.append(name,material);
+  button.append(number,words);
+  if (!inline) {
+    const [x,y]=part.labelAt;
+    button.style.left=(x/W*100)+'%';
+    button.style.top=(y/H*100)+'%';
+  }
+  button.addEventListener('click',()=>{
+    if (inline&&mode!=='exploded') setMode('exploded');
+    select(part);
+    if (inline) details.scrollIntoView({block:'nearest'});
+  });
+  button.addEventListener('mouseenter',()=>shade(part,true));
+  button.addEventListener('mouseleave',()=>shade(part,part===selected));
+  return button;
+}
+
+function setupParts(model) {
+  const schedule=document.querySelector('#schedule');
+  for (const group of catalog) {
+    const section=document.createElement('section');
+    section.className='category';
+    const heading=document.createElement('h3');
+    heading.textContent=group.name;
+    const list=document.createElement('ul');
+    for (const [id,name,type,color,explodeAt,labelAt,note] of group.parts) {
+      const mesh=model.getObjectByName(id);
+      if (!mesh) throw Error('Missing CAD part '+id);
+      const center=new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
+      const solid=new THREE.Group();
+      const number=parts.size+1;
+      const part={id,name,type,color,explodeAt,labelAt,note,solid,mesh,center,number};
+      [part.material,part.fullMaterial]=source[type];
+      const metal=['idler','idler-pin','pivot','fitting'].includes(id);
+      const metalColor=metal ? (id==='fitting' ? '#a1a7aa' : '#a0adba') : color;
+      part.materialObject=new THREE.MeshStandardMaterial({
+        color:metalColor,roughness:metal ? .32 : type==='tpu' ? .78 : .58,metalness:metal ? .73 : 0
+      });
+      mesh.traverse(object=>{if(object.isMesh) object.material=part.materialObject;});
+      mesh.position.sub(center);
+      solid.add(mesh);
+      scene.add(solid);
+      part.call=makeLabel(part,false);
+      part.item=makeLabel(part,true);
+      stage.append(part.call);
+      const li=document.createElement('li');
+      li.append(part.item);
+      list.append(li);
+      parts.set(id,part);
+    }
+    section.append(heading,list);
+    schedule.append(section);
+  }
+  const filament=model.getObjectByName('filament');
+  if (filament) {
+    filament.traverse(object=>{if(object.isMesh) object.material=new THREE.MeshStandardMaterial({color:0xc48225,roughness:.52});});
+    scene.add(filament);
+  }
+  return filament;
+}
+
+let filament=null;
+let motion;
+const diagramEye=new THREE.Vector3(.26,-1,.62).normalize();
+const assembledEye=new THREE.Vector3(.45,-1,.57).normalize();
+
+function resetCamera() {
+  const aspect=renderer.domElement.clientWidth/renderer.domElement.clientHeight || W/H;
+  camera.zoom=1;
+  if (mode==='exploded') {
+    camera.left=-W/(2*SCALE);
+    camera.right=-camera.left;
+    camera.top=H/(2*SCALE);
+    camera.bottom=-camera.top;
+    camera.position.copy(diagramEye).multiplyScalar(450);
+    orbit.target.set(0,0,0);
+  } else {
+    const width=Math.max(198,128*aspect);
+    camera.left=-width/2;
+    camera.right=width/2;
+    camera.top=width/aspect/2;
+    camera.bottom=-camera.top;
+    orbit.target.set(-9,0,-5);
+    camera.position.copy(orbit.target).addScaledVector(assembledEye,400);
+  }
+  camera.near=.1; camera.far=1200;
+  camera.updateProjectionMatrix();
+  orbit.update();
+  camera.updateMatrixWorld();
+}
+
+const depth=new THREE.Vector3();
+function poseExploded() {
+  for (const part of parts.values()) {
+    const [x,y]=part.explodeAt;
+    const object=part.solid;
+    object.position.set((x/W)*2-1,1-(y/H)*2,0).unproject(camera);
+    depth.copy(camera.position).normalize();
+    object.position.addScaledVector(depth,-object.position.dot(depth));
+    object.rotation.set(0,0,0);
+    object.scale.setScalar(1);
+    part.mesh.scale.setScalar(1);
+    part.mesh.position.copy(part.center).negate();
+    // Tube lengths are installation-dependent. Shorten the illustrated runs
+    // axially to make room for all through-wall pieces at their real diameters.
+    if (part.id.endsWith('-tube')) {
+      part.mesh.scale.x=.46;
+      part.mesh.position.x*=part.mesh.scale.x;
+    }
+    if (part.id==='idler-pin'||part.id==='pivot') object.rotation.z=-.86;
+    if (part.id==='idler-collar'||part.id==='pivot-sleeve') object.rotation.z=-.38;
+    if (part.id==='cap') object.rotation.z=Math.PI;
+    object.visible=true;
+  }
+  if (filament) filament.visible=false;
+}
+
+const pivotAxis=new THREE.Vector3(0,1,0);
+const armIds=new Set(['arm','drive','drive-keeper','tread','crank']);
+
+function poseInstalled() {
+  const capped=mode==='capped';
+  const pivot=new THREE.Vector3(...motion.pivot);
+  const angle=pressed&&!capped?THREE.MathUtils.degToRad(motion.squeezeDegrees):0;
+  for (const part of parts.values()) {
+    const {id,solid,mesh,center}=part;
+    mesh.scale.setScalar(1);
+    mesh.position.copy(center).negate();
+    solid.position.copy(center);
+    solid.rotation.set(0,0,0);
+    solid.scale.setScalar(1);
+    solid.visible=id==='cap'||id==='tpu-gasket' ? capped : id!=='crank'||!capped;
+    if (armIds.has(id)&&angle) {
+      solid.position.sub(pivot).applyAxisAngle(pivotAxis,angle).add(pivot);
+      solid.rotation.y=angle;
+    }
+  }
+  if (filament) filament.visible=!capped;
+}
+
+function setMode(next) {
+  mode=next;
+  stage.dataset.mode=mode;
+  const exploded=mode==='exploded';
+  orbit.enabled=!exploded;
+  for (const button of modeButtons) button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
+  for (const part of parts.values()) part.call.hidden=!exploded;
+  for (const label of lanes) label.hidden=!exploded;
+  controls.hidden=exploded;
+  squeeze.hidden=mode!=='assembled';
+  squeeze.setAttribute('aria-pressed',String(pressed));
+  status.textContent=exploded?'Select a part label for details'
+    : mode==='capped'?'Drag to rotate · printed seal under the cap':'Drag to rotate · squeeze to engage';
+  select(null);
+  resize();
+  if (exploded) poseExploded();
+  else poseInstalled();
+  history.replaceState(null,'','?state='+mode+location.hash);
+  render();
+}
+
+function shade(part,highlight) {
+  part.materialObject.emissive.set(highlight?part.color:0);
+  part.materialObject.emissiveIntensity=highlight ? .31 : 0;
+  render();
+}
+
+function select(part) {
+  if (selected) {
+    shade(selected,false);
+    selected.call.classList.remove('active');
+    selected.item.classList.remove('active');
+  }
+  selected=part;
+  details.hidden=!part;
+  if (!part) return;
+  shade(part,true);
+  part.call.classList.add('active');
+  part.item.classList.add('active');
+  const serial=details.querySelector('.serial');
+  serial.style.setProperty('--tag',part.color);
+  serial.textContent=part.number;
+  details.querySelector('strong').textContent=part.name+' · '+part.material;
+  details.querySelector('p').textContent=part.note;
+}
+
+function stroke(path,color,width,dash=[]) {
+  ctx.strokeStyle=color;
+  ctx.lineWidth=width;
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  for (const [i,[x,y]] of path.entries()) i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  ctx.stroke();
+}
+
+function leaders(width,height) {
+  ctx.clearRect(0,0,width,height);
+  if (mode!=='exploded') return;
+  // Three separate tracks keep the soft construction lines out of the model.
+  ctx.save();
+  ctx.scale(width/W,height/H);
+  const tracks=[
+    [[23,351],[1137,351]],
+    [[809,150],[906,155]],
+    [[445,505],[311,527],[193,538]],
+    [[678,523],[741,508],[845,533],[996,524]],
+    [[816,470],[790,498]],
+    [[605,540],[556,544],[478,577]]
+  ];
+  for (const track of tracks) stroke(track,'#9faea2',1,[5,5]);
+  ctx.restore();
+  const small=matchMedia('(max-width:900px)').matches;
+  const anchorOffsets={'tpu-gasket':[0,-66],cap:[0,-52],'wall-seal':[0,-27]};
+  for (const part of parts.values()) {
+    const [ex,ey]=part.explodeAt;
+    const [lx,ly]=part.labelAt;
+    const label=part.call.getBoundingClientRect();
+    const [ax,ay]=anchorOffsets[part.id]||[0,0];
+    const px=(ex+ax)/W*width,py=(ey+ay)/H*height;
+    if (small) {
+      part.call.style.left=(ex/W*100)+'%';
+      part.call.style.top=(Math.max(14,ey-29)/H*100)+'%';
+      continue;
+    }
+    part.call.style.left=(lx/W*100)+'%';
+    part.call.style.top=(ly/H*100)+'%';
+    const tx=lx/W*width,ty=ly/H*height;
+    const horizontal=Math.abs(tx-px)>Math.abs(ty-py);
+    const x=horizontal?tx+Math.sign(px-tx)*label.width/2:tx;
+    const y=horizontal?ty:ty+Math.sign(py-ty)*label.height/2;
+    const middle=horizontal?[x+(px-x)*.55,y]:[x,y+(py-y)*.55];
+    stroke([[x,y],middle,[px,py]],part.color,part===selected?1.7:1.07);
+    ctx.fillStyle='#fffefa';
+    ctx.strokeStyle=part.color;
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.arc(px,py,2.35,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+  }
+}
+
+function render() {
+  if (!parts.size) return;
+  renderer.render(scene,camera);
+  leaders(stage.clientWidth,stage.clientHeight);
+}
+
+function resize() {
+  const width=stage.clientWidth,height=stage.clientHeight;
+  if (!width||!height) return;
+  renderer.setSize(width,height,false);
+  const dpr=renderer.getPixelRatio();
+  annotations.width=width*dpr;
+  annotations.height=height*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  resetCamera();
+  render();
+}
+
+function drawCapSeal({depth,protrusion,foot,throat,fill,minimumCrush,grooveProfile,gasketProfile}) {
+  const canvas=document.querySelector('#seal-section');
+  const pen=canvas.getContext('2d');
+  const X=r=>136+(r-24.74)*106;
+  const Y=d=>111+d*84;
+  function trace(profile) {
+    profile.forEach(([r,d],i)=>i===0 ? pen.moveTo(X(r),Y(d)) : pen.lineTo(X(r),Y(d)));
+    pen.closePath();
+  }
+  pen.save();
+  pen.beginPath();
+  pen.rect(X(24.74),Y(0),X(28.44)-X(24.74),Y(1.66)-Y(0));
+  pen.clip();
+  pen.beginPath();
+  trace([[24.74,0],[28.44,0],[28.44,1.66],[24.74,1.66]]);
+  trace(grooveProfile);
+  pen.fillStyle='#a7bfe4'; pen.fill('evenodd');
+  pen.restore();
+  pen.beginPath(); trace(gasketProfile);
+  pen.fillStyle='#098469'; pen.fill();
+  pen.strokeStyle='#005641'; pen.lineWidth=1.5; pen.stroke();
+  function line(points,color,dash=[]) {
+    pen.beginPath();
+    pen.setLineDash(dash);
+    points.forEach(([x,y],i)=>i===0 ? pen.moveTo(x,y) : pen.lineTo(x,y));
+    pen.strokeStyle=color; pen.stroke();
+    pen.setLineDash([]);
+  }
+  function text(value,x,y,align='left') {
+    pen.textAlign=align;
+    pen.fillStyle='#213c35';
+    pen.font='600 14px system-ui';
+    pen.fillText(value,x,y);
+  }
+  line([[X(24.74),Y(0)],[X(28.44),Y(0)]],'#284739',[5,4]);
+  text('Cap face when closed',34,27);
+  line([[122,35],[122,Y(0)],[X(24.83),Y(0)]],'#395d4d');
+  text('Retaining lip',22,177);
+  line([[112,173],[160,173],[X(25.63),Y(.28)]],'#395d4d');
+  text('PLA housing',157,276);
+  text('TPU foot',338,276);
+  line([[374,259],[374,Y(1.30)],[X(26.55),Y(1.30)]],'#395d4d');
+  const b=Y(-protrusion),face=Y(0),floor=Y(depth);
+  line([[X(26.71),b],[565,b],[565,face],[X(28.44),face]],'#395d4d');
+  text(protrusion.toFixed(2)+' mm rise',570,(b+face)/2+5);
+  line([[X(28.44),face],[548,face],[548,floor],[X(27.77),floor]],'#395d4d');
+  text(depth.toFixed(2)+' mm deep',555,(face+floor)/2+5);
+  const metrics=[
+    [protrusion.toFixed(2)+' mm above the face','The cap bottoms out against a rigid stop. The checked dimensional allowance still gives '+minimumCrush.toFixed(2)+' mm of bead compression.'],
+    [foot.toFixed(2)+' mm foot in a '+throat.toFixed(2)+' mm opening','The foot flexes past the lip and stays captured when the cap comes off.'],
+    [Math.round(fill)+'% nominal groove fill','The open space around the neck gives the TPU somewhere to move when squeezed.']
+  ];
+  const list=document.querySelector('#seal-dimensions');
+  for (const [label,description] of metrics) {
+    const group=document.createElement('div');
+    const term=document.createElement('dt');
+    const definition=document.createElement('dd');
+    term.textContent=label;
+    definition.textContent=description;
+    group.append(term,definition);
+    list.append(group);
+  }
+}
+
+try {
+  const [file,response]=await Promise.all([
+    new GLTFLoader().loadAsync('model.glb'),
+    fetch('motion.json')
+  ]);
+  if (!response.ok) throw Error('Feeder motion data failed to load');
+  motion=await response.json();
+  drawCapSeal(motion.capSeal);
+  filament=setupParts(file.scene);
+  for (const button of modeButtons) {
+    button.disabled=false;
+    button.addEventListener('click',()=>setMode(button.dataset.mode));
+  }
+  squeeze.addEventListener('click',()=>{
+    pressed=!pressed;
+    squeeze.setAttribute('aria-pressed',String(pressed));
+    poseInstalled();
+    render();
+  });
+  reset.addEventListener('click',()=>{resetCamera();render();});
+  document.querySelector('#clear-selection').addEventListener('click',()=>select(null));
+  new ResizeObserver(resize).observe(stage);
+  setMode(wantedMode);
+  select(parts.get(params.get('part'))||null);
+} catch(error) {
+  status.textContent='The feeder CAD could not load. Reload to try again.';
+  console.error(error);
+}
+</script>
+</body>
+</html>

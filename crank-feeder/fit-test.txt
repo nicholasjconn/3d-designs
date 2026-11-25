@@ -1,0 +1,30 @@
+Gravity-release feeder cap and captive TPU gasket
+
+Parts
+- screw-cap.stl: Print in PLA Basic in the exported orientation. Reuse
+  an earlier copy of this cap if you have one. Its geometry is unchanged.
+- flange-and-fitting-coupon.stl: Print in PLA Basic as exported. This is
+  the revised receiver with the same groove, cap stop, and outlet socket as
+  the housing. An earlier coupon has a different groove.
+- tpu-95a-face-gasket.stl: Print flat in TPU 95A as exported. The wide
+  foot belongs on the bed. Inspect the slice for continuous paths around
+  the sealing bead and a solid cross-section.
+
+Retention and compression
+1. Seat the gasket a short section at a time under the inside lip.
+   The wide foot faces the groove and the narrow bead faces the cap.
+2. Check that the bead stands proud all the way around. The nominal
+   groove is 1.42 mm deep and the nominal bead protrusion is 0.52 mm.
+   Inspect for lifted sections, bed flare, seam bumps, or gaps.
+3. Run the cap to its stop by hand. Open and close it several times.
+   With the cap off and the groove facing down, the gasket should stay
+   in its seat. The cap should still reach its stop without excessive force.
+
+Dry leak check
+Fit the existing HANGLIFE push fitting and a short PTFE tube to the
+coupon. Use a hand syringe and a low-range gauge to create a small
+pressure difference, isolate it, and watch the reading. Compare with
+the same tube and gauge plugged as a control. Repeat after several cap
+cycles. This checks the seal and fitting joint together. If the test
+decays faster than the control, check the fitting and printed receiver
+for leaks as well as the gasket. No water or soap is needed.
