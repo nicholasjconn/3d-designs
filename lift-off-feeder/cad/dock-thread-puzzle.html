@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feeder head fit</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;font:16px system-ui,sans-serif;color:#18252d;background:#f3f5f4}
+*{box-sizing:border-box}
+main{max-width:1050px;margin:auto;padding:clamp(14px,4vw,40px)}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);margin:0 0 .4rem}
+p{margin:0 0 1rem;line-height:1.5}
+.toolbar,.legend{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.85rem}
+button{font:inherit;font-weight:650;background:white;color:inherit;border:1px solid #a6b4b8;border-radius:.45rem;padding:.45rem .8rem;cursor:pointer}
+button[aria-pressed=true]{background:#224e49;color:white;border-color:#224e49}
+button:focus-visible{outline:3px solid #166074;outline-offset:2px}
+#model{position:relative;width:100%;height:clamp(300px,64vh,650px);background:#e5edeb;border:1px solid #c3d0ce;border-radius:.75rem;overflow:hidden}
+canvas{display:block;touch-action:none}
+#status{position:absolute;inset:1rem auto auto 1rem}
+.legend{margin-top:.85rem;gap:.5rem 1.4rem}
+.legend span{display:inline-flex;align-items:center;gap:.45rem;font-weight:650}
+.legend span::before{content:"";width:.8rem;height:.8rem;border-radius:50%;background:var(--color)}
+small{color:#43565e}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<main>
+  <h1>How the feeder head fits</h1>
+  <p>The purple head drops into the blue base. Two unequal notches make it fit one way.</p>
+  <div class="toolbar" aria-label="Model controls">
+    <button id="separated" aria-pressed="true" disabled>Separate</button>
+    <button id="seated" aria-pressed="false" disabled>Seat head</button>
+    <button id="top" disabled>Look from above</button>
+    <button id="under" disabled>Look underneath</button>
+    <button id="reset" disabled>Reset view</button>
+  </div>
+  <div id="model" aria-label="Interactive 3D model of the feeder head and base">
+    <p id="status" role="status">Loading model…</p>
+  </div>
+  <div class="legend">
+    <span style="--color:#416d99">Base with cutout</span>
+    <span style="--color:#785fa4">One-piece head</span>
+  </div>
+  <small>Drag to orbit. Scroll or pinch to zoom. The threaded collar is omitted here so the fit is visible.</small>
+</main>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const byId=id=>document.getElementById(id);
+const model=byId('model');
+const notice=byId('status');
+const outlines=/* CAD outlines */ null;
+const scene=new T.Scene();
+const camera=new T.OrthographicCamera(-65,65,48,-48,.1,1000);
+camera.up.set(0,0,1);
+const oblique=new T.Vector3(.38,-.68,1.05);
+const group=new T.Group();
+scene.add(group,new T.HemisphereLight(0xffffff,0xaabbc6,2));
+const key=new T.DirectionalLight(0xfff6e9,2.25);
+key.position.set(-35,-30,75);
+scene.add(key);
+const fill=new T.DirectionalLight(0xe1eeff,.9);
+fill.position.set(40,25,25);
+scene.add(fill);
+
+try {
+  const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  model.prepend(renderer.domElement);
+  const controls=new OrbitControls(camera,renderer.domElement);
+  controls.minZoom=.55;
+  controls.maxZoom=5;
+  const {scene:mesh}=await new GLTFLoader().loadAsync('dock-thread-puzzle.glb?v=sloped-guides');
+  const base=mesh.getObjectByName('thread-base');
+  const head=mesh.getObjectByName('solid-head');
+  if(!base?.isMesh||!head?.isMesh)throw Error('Both parts must be present');
+  group.add(base,head);
+  for(const part of [base,head]) {
+    part.geometry.computeVertexNormals();
+    part.material.side=T.FrontSide;
+  }
+  const guideMaterial=new T.LineBasicMaterial({color:0xffe7a5,depthTest:false});
+  const guides=outlines.map((outline,index)=>{
+    const path=outline.map(([x,y])=>new T.Vector3(x,y,7.96));
+    const line=new T.LineLoop(new T.BufferGeometry().setFromPoints(path),guideMaterial);
+    line.renderOrder=10;
+    (index===0?base:head).add(line);
+    return line;
+  });
+  let separated=true;
+  let progress=1;
+  let lastTime=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const smooth=x=>x*x*(3-2*x);
+  const unit=x=>T.MathUtils.clamp(x,0,1);
+
+  function position() {
+    const spread=smooth(unit((progress-.4)/.6))*64;
+    base.position.x=-spread/2;
+    head.position.x=spread/2;
+    head.position.z=19*smooth(unit(progress/.4));
+  }
+
+  function resize() {
+    const {clientWidth:width,clientHeight:height}=model;
+    const aspect=width/height;
+    const halfHeight=Math.max(34,64/aspect);
+    camera.left=-halfHeight*aspect;
+    camera.right=halfHeight*aspect;
+    camera.top=halfHeight;
+    camera.bottom=-halfHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width,height);
+  }
+
+  function view(direction) {
+    controls.target.set(0,0,8);
+    camera.position.copy(direction).setLength(150).add(controls.target);
+    camera.zoom=1;
+    camera.updateProjectionMatrix();
+    controls.update();
+  }
+  function show(value) {
+    separated=value;
+    byId('seated').setAttribute('aria-pressed',String(!value));
+    byId('separated').setAttribute('aria-pressed',String(value));
+  }
+
+  position();
+  new ResizeObserver(resize).observe(model);
+  resize();
+  view(oblique);
+  byId('separated').onclick=()=>show(true);
+  byId('seated').onclick=()=>show(false);
+  byId('top').onclick=()=>view(new T.Vector3(0,-.0001,1));
+  byId('under').onclick=()=>{
+    show(true);
+    view(new T.Vector3(-.25,-.52,-1));
+  };
+  byId('reset').onclick=()=>view(oblique);
+  document.querySelectorAll('button').forEach(button=>button.disabled=false);
+  renderer.setAnimationLoop(time=>{
+    const delta=Math.min((time-lastTime)/750,.1);
+    lastTime=time;
+    const target=Number(separated);
+    if(reduced.matches)progress=target;
+    else progress=target ? Math.min(progress+delta,1) : Math.max(progress-delta,0);
+    position();
+    const showOutlines=controls.getPolarAngle()<.1 && progress===1;
+    guides.forEach(line=>line.visible=showOutlines);
+    model.dataset.pose=progress===1?'separated':progress===0?'seated':'moving';
+    renderer.render(scene,camera);
+  });
+  notice.hidden=true;
+} catch(error) {
+  notice.textContent='The 3D model could not load.';
+  console.error(error);
+}
+</script>
+</body>
+</html>

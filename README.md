@@ -16,6 +16,8 @@ when making a physical prototype.
   print-in-place cam latches, and an integrated drybox mount.
 - [Gravity-release crank feeder](crank-feeder/README.md) with a squeeze arm,
   removable crank, and captive printed cap gasket. First-fit prototype.
+- [Lift-off crank feeder](lift-off-feeder/README.md) with a keyed drive wheel,
+  rigid drybox mount, and a separate screw lid for storage. Prototype.
 
 ## Tools
 
