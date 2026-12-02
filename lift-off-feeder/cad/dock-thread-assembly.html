@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Template for dock_wall_mount_view.py. Serve the generated assembly/index.html. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -65,9 +66,6 @@ footer{margin-top:.75rem;font-size:.85rem}
   <footer><a href="dock-thread-puzzle.html">Inspect the head and base fit</a></footer>
 </main>
 <script type="module">
-import * as T from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 const byId=id=>document.getElementById(id);
 const stage=byId('model');
@@ -92,6 +90,12 @@ const catalog=[
   ['right-tube','Right PTFE tube','On hand','#adbfbe',[28,1,-15]],
   ['filament','Filament','Path','#de8851',[0,-27,-34]],
 ];
+try {
+const [T, {OrbitControls}, {GLTFLoader}]=await Promise.all([
+  import('three'),
+  import('three/addons/controls/OrbitControls.js'),
+  import('three/addons/loaders/GLTFLoader.js'),
+]);
 const scene=new T.Scene();
 scene.add(new T.HemisphereLight(0xfaffff,0xa8bec6,2.1));
 for(const [color,intensity,position] of [[0xfff5e4,2.3,[-37,-45,70]],[0xe6f3ff,1.2,[40,25,30]]]){
@@ -137,7 +141,6 @@ function makeSection(mesh,index){
   return {back,front,face};
 }
 
-try{
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true,stencil:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.localClippingEnabled=true;

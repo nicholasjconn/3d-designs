@@ -10,7 +10,7 @@ Run from the repository root with Python 3.12 and the dependencies in `requireme
 .venv/bin/python lift-off-feeder/build.py --output build/lift-off-feeder/geometry
 ```
 
-The build creates twelve oriented STLs in `print/`, nominal CAD checks, and an interactive review in `assembly/index.html`. Serve the assembly directory on loopback to open the review. The bearing hardware GLB holds just the three modeled hardware envelopes from the preceding square-drive bench version, so the build uses the same bearing, screw and nut references.
+Use a new `--output` directory for each build, including retries. The build creates twelve oriented STLs in `print/` and writes nominal CAD checks, including sampled wheel travel. Serve `assembly/index.html` on loopback to open the wall-mount review. The viewer loads Three.js over the internet. The bearing hardware GLB holds just the three modeled hardware envelopes from the preceding square-drive bench version, so the build uses the same bearing, screw and nut references.
 
 | Plate | Parts |
 | --- | --- |

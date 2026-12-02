@@ -73,7 +73,8 @@ flange -= along_x(gland)
 
 wall_thickness = spec['wall_thickness_mm']
 panel = box((wall_x - wall_thickness, -22, -25), (wall_x, 22, 25))
-panel -= along_x(cylinder(spec['panel_hole_diameter_mm'] / 2, wall_x - 3, wall_x + .05))
+panel -= along_x(cylinder(spec['panel_hole_diameter_mm'] / 2,
+                         wall_x - wall_thickness - .05, wall_x + .05))
 neck = m.CrossSection([
     [(wall_x + 3.9, -12), (-37, -7), (-20.7, -7),
      (-20.7, 7), (-37, 7), (wall_x + 3.9, 12)]
@@ -289,7 +290,7 @@ proof = {
                                  for angle in (-5, 5)),
     'wheel_body_count': len(wheel.decompose()),
     'head_body_count': len(head.decompose()),
-    'wheel_full_journal_travel_overlap_mm3': max(
+    'wheel_sampled_journal_travel_overlap_mm3': max(
         overlap(wheel.translate(shift), wheel_obstacles) for shift in wheel_travel),
     'shaft_rotation_through_travel_overlap_mm3': max(
         overlap(parts['headed-axle'].translate([0, 0, -bench['AXLE_Z']])
@@ -357,7 +358,7 @@ assert proof['tire_retention_contact_mm3'] > .05 and proof['tire_drive_contact_m
 assert proof['old_head_rub_at_0_32_mm_drop_mm3'] > .005, proof
 assert proof['minimum_wall_to_crank_mm'] >= 3.9, proof
 assert all(value < .02 for key, value in proof.items() if key.endswith('_overlap_mm3')), proof
-assert proof['wheel_full_journal_travel_overlap_mm3'] < .0005, proof
+assert proof['wheel_sampled_journal_travel_overlap_mm3'] < .0005, proof
 print(json.dumps(proof, indent=2))
 (output / 'wall-mount-proof.json').write_text(json.dumps(proof, indent=2) + '\n')
 

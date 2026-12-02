@@ -41,7 +41,12 @@ def export_assembled_part(part, rotation, destination, *, weld=False):
 
 
 def verify_print_mesh(path, *, bodies=1):
-    triangles = np.fromfile(path, dtype=STL_FACES, offset=84)['coords']
+    with path.open('rb') as stream:
+        header = stream.read(84)
+        count = int.from_bytes(header[80:84], 'little')
+        if count == 0 or path.stat().st_size != 84 + count * STL_FACES.itemsize:
+            raise ValueError(f'Invalid binary STL facet count for {path}')
+        triangles = np.fromfile(stream, dtype=STL_FACES, count=count)['coords']
     vertices, indices = np.unique(triangles.reshape(-1, 3), axis=0, return_inverse=True)
     solid = m.Manifold(m.Mesh64(vertices.astype(float), indices.reshape(-1, 3).astype(np.uint64)))
     if solid.status() != m.Error.NoError or len(solid.decompose()) != bodies or solid.volume() <= 0:
@@ -51,6 +56,8 @@ def verify_print_mesh(path, *, bodies=1):
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run the CAD build without Python optimization so fit checks are active')
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=HERE.parent / 'build' / 'lift-off-feeder' / 'geometry')
     out = parser.parse_args().output.resolve()

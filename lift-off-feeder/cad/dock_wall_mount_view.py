@@ -36,7 +36,7 @@ replace('<footer><a href="dock-thread-puzzle.html">Inspect the head and base fit
 </footer>''')
 
 start = page.index('const catalog=[')
-stop = page.index('const scene=', start)
+stop = page.index('try {', start)
 page = page[:start] + '''const catalog=[
   ['thread-base','Rigid base and neck','PLA','#3c6b9d',[5,0,-13],[-34,0,-6]],
   ['wall-panel','Drybox wall section','Existing','#b8b1a4',[-22,0,0],[-48,0,21]],
