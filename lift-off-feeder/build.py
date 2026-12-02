@@ -30,7 +30,7 @@ def export_assembled_part(part, rotation, destination, *, weld=False):
     if weld:
         # The mixed B-rep/mesh base has coincident vertices after GLB export.
         vertices, lookup = np.unique(vertices.round(5), axis=0, return_inverse=True)
-        faces = lookup[faces]
+        faces = lookup.reshape(-1)[faces]
         nondegenerate = ((faces[:, 0] != faces[:, 1]) & (faces[:, 1] != faces[:, 2]) &
                          (faces[:, 0] != faces[:, 2]))
         faces = faces[nondegenerate]

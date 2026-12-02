@@ -8,7 +8,7 @@ import manifold3d as m
 import numpy as np
 
 from dock_test_view_mesh import COLORS, export_glb, native_mesh, reference_parts, write_part
-from drybox_connections import FACE_GROOVE, FACE_GASKET
+from drybox_connections import FACE_GROOVE, FACE_GASKET, GROOVE_DEPTH, GASKET_PROUD
 
 p = ArgumentParser(description=__doc__)
 p.add_argument('reference', type=Path)
@@ -533,7 +533,7 @@ checks.update({
     'Drop-in bearing and nut':max(motion(part,base,2,0,14) for part in (bearing,nut)),
     'Whole M3 screw enters from outside':motion(screw,base+bearing+nut,1,-24,0,.08),
     'Driver envelope to the shoulder':overlap(
-        along_y(cylinder(4.80 if args.storage_cap else 4.90,-27.0,-8.55),BEARING_SEAT_Z),base),
+        along_y(cylinder(4.90,-27.0,-8.55),BEARING_SEAT_Z),base),
     'PTFE insertion':max(motion(outlet_tube,base,0,0,20),
                          motion(inlet_tube,base,0,-20,0)),
     'Filament centerline':overlap(filament,base),
@@ -620,9 +620,13 @@ for name,(_,shape,orientation,_) in parts.items():
             if item.area()>.5 and (item^previous).area()<.05:
                 islands[name].append(round(float(z),2))
         previous=current
-    write_part(args.output/f'{name}.stl',shape)
+    # The drybox build exports its validated wall base in print/.
+    if not args.storage_cap or name!='Bench base':
+        write_part(args.output/f'{name}.stl',shape)
 layout={material:{name:data[3] for name,data in parts.items()
                  if name.startswith('TPU ')==(material=='TPU')} for material in ('PLA','TPU')}
+if args.storage_cap:
+    layout['PLA'].pop('Bench base')
 if args.captive_collar:
     pair=head+collar.translate([0,0,collar_print_lift])
     if not args.sketch_key:
@@ -668,8 +672,6 @@ if args.storage_cap:
     storage=args.output/'storage'
     storage.mkdir()
     face=7.73
-    groove_depth=1.42
-    proud=.52
     # Same wide-foot gasket section as the prior cap, scaled across the
     # radius to sit on the continuous annular face of this base.
     def sealed_profile(profile, radial_shift=0):
@@ -697,14 +699,14 @@ if args.storage_cap:
         'gasket_lid_overlap_mm3':overlap(free_gasket,lid),
         'land_coverage':overlap(base,land)/land.volume(),
         'minimum_crush_contact_coverage':
-            overlap(free_gasket.translate([0,0,proud-minimum_crush]),land)/land.volume(),
+            overlap(free_gasket.translate([0,0,GASKET_PROUD-minimum_crush]),land)/land.volume(),
         'gasket_retention_overlap_mm3':overlap(pulled,lid),
         'hard_stop_overlap_mm3':overlap(lid.translate([0,0,-.075]),base),
-        'gasket_proud_mm':proud,
-        'gasket_free_height_mm':groove_depth+proud,
+        'gasket_proud_mm':GASKET_PROUD,
+        'gasket_free_height_mm':GROOVE_DEPTH+GASKET_PROUD,
         'gasket_bead_face_width_mm':.80*(26.85-26.16),
-        'nominal_axial_squeeze':proud/(groove_depth+proud),
-        'nominal_gland_fill':free_gasket.volume()/(groove^cylinder(24,face,face+groove_depth+.01)).volume(),
+        'nominal_axial_squeeze':GASKET_PROUD/(GROOVE_DEPTH+GASKET_PROUD),
+        'nominal_gland_fill':free_gasket.volume()/(groove^cylinder(24,face,face+GROOVE_DEPTH+.01)).volume(),
     }
     assert cap_checks['thread_cycle_max_overlap_mm3']<.002,cap_checks
     assert cap_checks['gasket_lid_overlap_mm3']<.002,cap_checks
@@ -719,7 +721,7 @@ if args.storage_cap:
         assert printable.slice(.10).area()>100,name
         write_part(storage/f'{name}.stl',printable)
     COLORS.update({'storage-lid':'c16b2f','face-gasket':'972d62','gasket-seated':'972d62'})
-    fitted_gasket=free_gasket^box((-24,-24,face),(24,24,face+groove_depth+.02))
+    fitted_gasket=free_gasket^box((-24,-24,face),(24,24,face+GROOVE_DEPTH+.02))
     extras={'storage-lid':lid,'face-gasket':free_gasket,'gasket-seated':fitted_gasket}
     export_glb(storage/'storage.glb',view|{key:native_mesh(shape) for key,shape in extras.items()})
     (storage/'seal-proof.json').write_text(json.dumps(cap_checks,indent=2))

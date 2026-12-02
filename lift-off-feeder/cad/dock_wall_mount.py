@@ -1,4 +1,4 @@
-"""Build a review-only drybox wall mount around the saved storage-cap CAD."""
+"""Build the drybox-mounted feeder, print meshes, and review assembly."""
 from pathlib import Path
 import importlib.util
 import json
@@ -41,7 +41,7 @@ def from_drybox(shape, origin_x=wall_x):
     points, triangles = shape.tessellate(.035, .10)
     vertices, indices = np.unique(
         np.array([point.toTuple() for point in points]).round(7), axis=0, return_inverse=True)
-    mesh = m.Mesh64(vertices, indices[np.asarray(triangles)].astype(np.uint64))
+    mesh = m.Mesh64(vertices, indices.reshape(-1)[np.asarray(triangles)].astype(np.uint64))
     mesh.merge()
     solid = m.Manifold(mesh)
     assert solid.status() == m.Error.NoError, solid.status()
@@ -357,7 +357,7 @@ assert proof['wheel_body_count'] == 2 and proof['head_body_count'] == 1, proof
 assert proof['tire_retention_contact_mm3'] > .05 and proof['tire_drive_contact_mm3'] > .5, proof
 assert proof['old_head_rub_at_0_32_mm_drop_mm3'] > .005, proof
 assert proof['minimum_wall_to_crank_mm'] >= 3.9, proof
-assert all(value < .02 for key, value in proof.items() if key.endswith('_overlap_mm3')), proof
+assert all(value < .002 for key, value in proof.items() if key.endswith('_overlap_mm3')), proof
 assert proof['wheel_sampled_journal_travel_overlap_mm3'] < .0005, proof
 print(json.dumps(proof, indent=2))
 (output / 'wall-mount-proof.json').write_text(json.dumps(proof, indent=2) + '\n')

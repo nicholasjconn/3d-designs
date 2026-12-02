@@ -4,7 +4,7 @@ This is the canonical manual feeder for the filament drybox. It uses a drybox-mo
 
 ## Build
 
-Run from the repository root with Python 3.12 and the dependencies in `requirements-core.txt`.
+Run from the repository root with Python 3.12 and the dependencies in `requirements.txt`.
 
 ```sh
 .venv/bin/python lift-off-feeder/build.py --output build/lift-off-feeder/geometry
