@@ -25,7 +25,7 @@ The keyed hub has a deeper entry chamfer at both faces. Its working clearance is
 
 The revised PLA base and keyed hub were printed together and the owner reported that the feeder works. This revision includes the raised outlet guide ramp, reinforced inlet and 1.10 mm nominal bearing gap. Storage airtightness has not been measured.
 
-The earlier two-plate project is `Lift-off feeder - Full redesign prototype.3mf`. The local print receipt is retained in `build/lift-off-feeder/print-receipts/` with SHA-256 `8af02aff97dd42f7ec2eccfb5282f30bbce440415f0ec8404a09d2a4d6a4526d`. The source build produces the CAD and print meshes. The receipt preserves the actual Bambu Studio project and its settings.
+The earlier two-plate project is `Lift-off feeder - Full redesign prototype.3mf`. The archived local print receipt has SHA-256 `8af02aff97dd42f7ec2eccfb5282f30bbce440415f0ec8404a09d2a4d6a4526d`. The source build produces the CAD and print meshes. The receipt preserves the actual Bambu Studio project and its settings.
 
 ## Wall insert and outlet cap
 

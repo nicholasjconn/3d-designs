@@ -657,7 +657,7 @@ if args.puzzle_key:
     view['wheel-tape']=native_mesh(tape)
 export_glb(args.output/'bench.glb',view)
 if args.puzzle_key:
-    export_glb(args.output/'puzzle.glb',{key:view[key] for key in ('thread-base','solid-head')})
+    export_glb(args.output/'dock-thread-puzzle.glb',{key:view[key] for key in ('thread-base','solid-head')})
     outlines=[[[round(float(c),4) for c in point] for point in shape.to_polygons()[0]]
               for shape in (puzzle.offset(.18),puzzle)]
     template=Path(__file__).with_name('dock-thread-puzzle.html').read_text()
