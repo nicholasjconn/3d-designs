@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual feeder · Bench assembly</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;font:16px system-ui,sans-serif;color:#18252d;background:#f3f5f4}
+*{box-sizing:border-box}
+main{max-width:1440px;margin:auto;padding:clamp(14px,3vw,36px)}
+h1{font-size:clamp(1.65rem,4vw,2.5rem);margin:0 0 .75rem}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-bottom:.75rem}
+button{font:inherit;font-weight:650;background:#fff;color:inherit;border:1px solid #a6b4b8;border-radius:.45rem;padding:.4rem .75rem;cursor:pointer}
+button[aria-pressed=true]{background:#224e49;color:white;border-color:#224e49}
+button:focus-visible{outline:3px solid #166074;outline-offset:2px}
+button:disabled{opacity:.5}
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) 294px;border:1px solid #c3d0ce;border-radius:.75rem;overflow:hidden;background:white}
+#model{position:relative;width:100%;height:clamp(430px,72svh,800px);background:#e5edeb;overflow:hidden}
+canvas{display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#status,.hint{position:absolute;left:.7rem;margin:0;background:#ffffffdb;border-radius:.35rem;padding:.35rem .5rem}
+#status{top:.7rem}
+.hint{bottom:.6rem;font-size:.75rem;color:#43565e;pointer-events:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.number{display:inline-grid;place-items:center;width:22px;height:22px;font-size:.72rem;font-weight:750;background:#fff;border:2px solid var(--part);color:#172832;border-radius:50%}
+.marker{position:absolute;transform:translate(-50%,-50%);box-shadow:0 1px 4px #183c4745}
+.marker[hidden]{display:none}
+aside{padding:.7rem .65rem;overflow:auto;max-height:clamp(430px,72svh,800px);border-left:1px solid #c3d0ce}
+aside header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0 0 .5rem}
+h2{font-size:1rem;margin:0}
+#parts{padding:0;margin:0;list-style:none}
+.part{border-color:transparent;width:100%;display:grid;grid-template-columns:23px minmax(0,1fr) auto;align-items:center;gap:.45rem;text-align:left;font-size:.8rem;padding:.3rem .15rem}
+.part:not([aria-pressed=true]):hover{background:#edf2f1}
+.part small{font-size:.68rem;font-weight:500;color:#4c6068}
+.part[aria-pressed=true] small{color:#fff}
+a{color:#215c59}
+footer{margin-top:.75rem;font-size:.85rem}
+@media(max-width:730px){.viewer{grid-template-columns:1fr}#model{height:56svh;min-height:320px}aside{border-left:0;border-top:1px solid #c3d0ce;max-height:none}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<main>
+  <h1>Manual feeder bench assembly</h1>
+  <div class="toolbar" role="group" aria-label="Assembly view">
+    <button data-mode="assembled" aria-pressed="true" disabled>Assembled</button>
+    <button data-mode="exploded" aria-pressed="false" disabled>Exploded</button>
+    <button data-mode="section" aria-pressed="false" disabled>Filament section</button>
+    <button id="fit" disabled>Fit view</button>
+  </div>
+  <div class="viewer">
+    <div id="model" aria-label="Interactive 3D CAD viewport">
+      <div id="labels" aria-hidden="true"></div>
+      <p id="status" role="status">Loading the assembly…</p>
+      <p class="hint">Drag to orbit · Right-drag to pan · Scroll or pinch to zoom</p>
+    </div>
+    <aside aria-label="Parts and materials">
+      <header><h2>Parts</h2><button id="all" disabled>Show all</button></header>
+      <ul id="parts"></ul>
+    </aside>
+  </div>
+  <footer><a href="dock-thread-puzzle.html">Inspect the head and base fit</a></footer>
+</main>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const byId=id=>document.getElementById(id);
+const stage=byId('model');
+const status=byId('status');
+const partList=byId('parts');
+const labels=byId('labels');
+const catalog=[
+  ['thread-base','Base with PTFE guides','PLA','#416d99',[0,0,-19]],
+  ['solid-head','One-piece head','PLA','#785fa4',[0,7,55]],
+  ['thread-collar','Threaded collar','PLA','#c16b2f',[0,12,22]],
+  ['thread-rotor','Crank and axle','PLA','#b0862d',[-32,-13,42]],
+  ['thread-tread','Drive wheel','PLA','#267e62',[37,-5,54]],
+  ['wheel-tape','Wheel grip tape','On hand','#30363a',[53,20,45]],
+  ['rear-keeper','Rear retaining knob','PLA','#924c67',[27,29,48]],
+  ['grip-shell','Rotating grip','PLA','#74923c',[-9,-14,42]],
+  ['grip-pin','Captive grip pin','PLA','#acae4a',[-26,-15,65]],
+  ['driver-plug','Bearing-port plug','TPU 95A','#9d4e92',[15,-28,-25]],
+  ['bearing','693 bearing','On hand','#adb9c0',[17,3,21]],
+  ['bearing-screw','M3 × 16 screw','On hand','#566575',[-14,-41,-6]],
+  ['bearing-nut','M3 nut','On hand','#7b8992',[32,18,12]],
+  ['left-tube','Left PTFE tube','On hand','#adbfbe',[-28,1,-15]],
+  ['right-tube','Right PTFE tube','On hand','#adbfbe',[28,1,-15]],
+  ['filament','Filament','Path','#de8851',[0,-27,-34]],
+];
+const scene=new T.Scene();
+scene.add(new T.HemisphereLight(0xfaffff,0xa8bec6,2.1));
+for(const [color,intensity,position] of [[0xfff5e4,2.3,[-37,-45,70]],[0xe6f3ff,1.2,[40,25,30]]]){
+  const light=new T.DirectionalLight(color,intensity);
+  light.position.set(...position);
+  scene.add(light);
+}
+const camera=new T.PerspectiveCamera(36,1,.5,1200);
+camera.up.set(0,0,1);
+const oblique=new T.Vector3(.78,-1.12,.92).normalize();
+const sectionDirection=new T.Vector3(.11,-1,.26).normalize();
+const clippingPlane=new T.Plane(new T.Vector3(0,1,0),0);
+const cutFaces=new T.Group();
+cutFaces.rotation.x=Math.PI/2;
+scene.add(cutFaces);
+const cutGeometry=new T.PlaneGeometry(240,240);
+
+// Draw the solid face of each clipped mesh with its own stencil count.
+function stencilMaterial(side,operation){
+  return new T.MeshBasicMaterial({
+    side,clippingPlanes:[clippingPlane],colorWrite:false,depthWrite:false,depthTest:false,
+    stencilWrite:true,stencilFunc:T.AlwaysStencilFunc,
+    stencilFail:operation,stencilZFail:operation,stencilZPass:operation
+  });
+}
+const cutBack=stencilMaterial(T.BackSide,T.IncrementWrapStencilOp);
+const cutFront=stencilMaterial(T.FrontSide,T.DecrementWrapStencilOp);
+function makeSection(mesh,index){
+  const back=new T.Mesh(mesh.geometry,cutBack);
+  const front=new T.Mesh(mesh.geometry,cutFront);
+  const face=new T.Mesh(cutGeometry,new T.MeshBasicMaterial({
+    color:mesh.material.color.clone().lerp(new T.Color(0xffffff),.14),
+    stencilWrite:true,stencilRef:0,stencilFunc:T.NotEqualStencilFunc,
+    polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1
+  }));
+  back.renderOrder=10+index*3;
+  front.renderOrder=back.renderOrder+1;
+  face.renderOrder=front.renderOrder+1;
+  face.onAfterRender=renderer=>renderer.clearStencil();
+  back.raycast=front.raycast=()=>{};
+  mesh.add(back,front);
+  cutFaces.add(face);
+  return {back,front,face};
+}
+
+try{
+  const renderer=new T.WebGLRenderer({antialias:true,alpha:true,stencil:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.localClippingEnabled=true;
+  stage.prepend(renderer.domElement);
+  const orbit=new OrbitControls(camera,renderer.domElement);
+  orbit.enableDamping=true;
+  orbit.minDistance=4;
+  orbit.maxDistance=700;
+  const {scene:assembly}=await new GLTFLoader().loadAsync('dock-thread-assembly.glb');
+  scene.add(assembly);
+  let mode='assembled';
+  let focused=null;
+  const buttons=[...document.querySelectorAll('[data-mode]')];
+
+  const parts=catalog.map(([id,name,material,color,offset],index)=>{
+    const mesh=assembly.getObjectByName(id);
+    if(!mesh?.isMesh)throw Error(`Missing part ${id}`);
+    mesh.geometry.computeVertexNormals();
+    mesh.geometry.computeBoundingBox();
+    mesh.material.side=T.FrontSide;
+    const marker=document.createElement('span');
+    marker.className='number marker';
+    marker.textContent=index+1;
+    marker.style.setProperty('--part',color);
+    labels.append(marker);
+
+    const row=document.createElement('li');
+    const button=document.createElement('button');
+    button.className='part';
+    button.style.setProperty('--part',color);
+    const number=document.createElement('span');
+    number.className='number';
+    number.textContent=index+1;
+    const title=document.createElement('span');
+    title.textContent=name;
+    const kind=document.createElement('small');
+    kind.textContent=material;
+    button.append(number,title,kind);
+    row.append(button);
+    partList.append(row);
+
+    const part={mesh,marker,button,offset,center:mesh.geometry.boundingBox.getCenter(new T.Vector3()),
+                section:makeSection(mesh,index)};
+    button.onclick=()=>{focused=focused===part?null:part;layout();fit();};
+    return part;
+  });
+
+  function fit(direction){
+    const axis=direction||camera.position.clone().sub(orbit.target).normalize();
+    const right=new T.Vector3().crossVectors(camera.up,axis).normalize();
+    const up=new T.Vector3().crossVectors(axis,right).normalize();
+    const projected=[];
+    for(const {mesh} of parts){
+      if(!mesh.visible)continue;
+      const {min,max}=mesh.geometry.boundingBox;
+      for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z]){
+        const p=mesh.localToWorld(new T.Vector3(x,y,z));
+        projected.push(new T.Vector3(p.dot(right),p.dot(up),p.dot(axis)));
+      }
+    }
+    const center=new T.Box3().setFromPoints(projected).getCenter(new T.Vector3());
+    const vertical=Math.tan(T.MathUtils.degToRad(camera.fov/2));
+    const horizontal=vertical*camera.aspect;
+    const distance=Math.max(...projected.map(p=>p.z-center.z+
+      1.18*Math.max(Math.abs(p.x-center.x)/horizontal,Math.abs(p.y-center.y)/vertical)));
+    orbit.target.set(0,0,0).addScaledVector(right,center.x).addScaledVector(up,center.y).addScaledVector(axis,center.z);
+    camera.position.copy(orbit.target).addScaledVector(axis,Math.max(6,distance));
+    orbit.update();
+  }
+
+  function layout(){
+    for(const part of parts){
+      const {mesh,section,offset,marker,button}=part;
+      mesh.visible=!focused||focused===part;
+      mesh.position.set(...offset).multiplyScalar(mode==='exploded'?1:0);
+      const sliced=mode==='section'&&!focused;
+      mesh.material.clippingPlanes=sliced?[clippingPlane]:[];
+      mesh.material.needsUpdate=true;
+      section.back.visible=section.front.visible=section.face.visible=sliced;
+      marker.hidden=mode!=='exploded'||!mesh.visible||Boolean(focused);
+      button.setAttribute('aria-pressed',String(focused===part));
+    }
+    scene.updateMatrixWorld(true);
+    stage.dataset.mode=mode;
+    stage.dataset.visibleParts=parts.filter(({mesh})=>mesh.visible).length;
+  }
+
+  for(const button of buttons){
+    button.onclick=()=>{
+      mode=button.dataset.mode;
+      focused=null;
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+      layout();
+      fit(mode==='section'?sectionDirection:oblique);
+    };
+  }
+  byId('fit').onclick=()=>fit(mode==='section'?sectionDirection:oblique);
+  byId('all').onclick=()=>{focused=null;layout();fit();};
+  function resize(){
+    const {clientWidth:width,clientHeight:height}=stage;
+    renderer.setSize(width,height);
+    camera.aspect=width/height;
+    camera.updateProjectionMatrix();
+    fit();
+  }
+  camera.position.copy(oblique).multiplyScalar(100);
+  layout();
+  resize();
+  new ResizeObserver(resize).observe(stage);
+  for(const button of document.querySelectorAll('button'))button.disabled=false;
+  status.hidden=true;
+  renderer.setAnimationLoop(()=>{
+    orbit.update();
+    renderer.render(scene,camera);
+    if(mode!=='exploded'||focused)return;
+    const placed=[];
+    for(const {mesh,marker,center} of parts){
+      const p=mesh.localToWorld(center.clone()).project(camera);
+      const x=(p.x+1)*stage.clientWidth/2;
+      let y=(1-p.y)*stage.clientHeight/2;
+      while(placed.some(other=>Math.hypot(x-other.x,y-other.y)<23))y+=25;
+      if(x<11||x>stage.clientWidth-11||y<11||y>stage.clientHeight-11||p.z>1){
+        marker.hidden=true;
+      }else{
+        marker.hidden=false;
+        marker.style.left=`${x}px`;
+        marker.style.top=`${y}px`;
+        placed.push({x,y});
+      }
+    }
+  });
+}catch(error){
+  status.textContent='The assembly could not load.';
+  console.error(error);
+}
+</script>
+</body>
+</html>
