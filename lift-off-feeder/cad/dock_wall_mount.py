@@ -12,6 +12,9 @@ from dock_test_view_mesh import COLORS, export_glb, native_mesh
 from drybox_connections import wall_insert
 
 
+if not __debug__:
+    raise RuntimeError('Run the CAD build without Python optimization so fit checks are active')
+
 HERE = Path(__file__).resolve().parent
 reference, drybox_source, output = map(Path, sys.argv[1:])
 
@@ -19,7 +22,10 @@ reference, drybox_source, output = map(Path, sys.argv[1:])
 sys.argv[1:] = [str(reference), str(output)]
 bench = {}
 bench_source = (HERE / 'dock_thread_rebuild.py').read_text()
-exec(bench_source.split('\nsource=reference_parts(args.reference)')[0], bench)
+helpers, boundary, _ = bench_source.partition('\nsource=reference_parts(args.reference)')
+if not boundary:
+    raise RuntimeError('The bench CAD helper boundary is missing')
+exec(helpers, bench)
 parts = bench['reference_parts'](reference)
 box, cylinder, along_x = (bench[name] for name in ('box', 'cylinder', 'along_x'))
 ring, xz_prism = (bench[name] for name in ('ring', 'xz_prism'))

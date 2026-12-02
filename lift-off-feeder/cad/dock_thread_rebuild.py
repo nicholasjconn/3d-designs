@@ -10,6 +10,9 @@ import numpy as np
 from dock_test_view_mesh import COLORS, export_glb, native_mesh, reference_parts, write_part
 from drybox_connections import FACE_GROOVE, FACE_GASKET, GROOVE_DEPTH, GASKET_PROUD
 
+if not __debug__:
+    raise RuntimeError('Run the CAD build without Python optimization so fit checks are active')
+
 p = ArgumentParser(description=__doc__)
 p.add_argument('reference', type=Path)
 p.add_argument('output', type=Path)
@@ -543,7 +546,7 @@ checks.update({
     'Wheel into head':motion(wheel+tape,head,2,0,25),
     'Grip spins on captive pin':max(overlap(pin.rotate([0,0,angle]),grip) for angle in range(0,360,15)),
     'Grip cartridge screws onto paddle':max(
-        overlap(at_grip(pin.rotate([0,0,-360*d/2.4])).translate([0,-d,0]),rotor)
+        overlap(at_grip(pin.rotate([0,0,-360*d/grip_thread[1]])).translate([0,-d,0]),rotor)
         for d in np.linspace(0,8,81)),
     'Collar can draw head home':max(overlap(collar.rotate([0,0,-360*d/PITCH]).translate([0,0,-d]),base)
                                    for d in np.linspace(0,.09,21)),

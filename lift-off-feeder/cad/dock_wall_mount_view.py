@@ -31,12 +31,15 @@ replace('footer{margin-top:.75rem;font-size:.85rem}', '''footer{margin-top:.75re
 replace('<footer><a href="dock-thread-puzzle.html">Inspect the head and base fit</a></footer>',
         '''<footer>
   <p>Push the lugs into the wall face, turn 90°, and pull the insert back into the seats before mounting the feeder. The locknut draws the housing against the wall O-ring.</p>
-  <p>Fit an 18 × 2 mm O-ring into the exposed groove on the outlet neck. Remove the outlet PTFE tube for storage. Slide the winged filament stop onto the filament, leave up to 20 mm past the collet, then screw the original drybox cap over the ring.</p>
+  <p>Fit an 18 × 2 mm O-ring into the exposed groove on the outlet neck. Remove the outlet PTFE tube for storage. Slide the winged filament stop onto the filament. Leave up to 20 mm past the collet, bend the tip sideways just beyond the stop, and tug gently to confirm it holds. Screw the original drybox cap over the ring once it clears the tip.</p>
   <!-- print-project -->
 </footer>''')
 
 start = page.index('const catalog=[')
-stop = page.index('try {', start)
+catalog_end = '// End of template parts catalog.'
+if page.count(catalog_end) != 1:
+    raise ValueError('Expected one parts catalog end marker')
+stop = page.index(catalog_end, start) + len(catalog_end)
 page = page[:start] + '''const catalog=[
   ['thread-base','Rigid base and neck','PLA','#3c6b9d',[5,0,-13],[-34,0,-6]],
   ['wall-panel','Drybox wall section','Existing','#b8b1a4',[-22,0,0],[-48,0,21]],
