@@ -12,6 +12,9 @@ when making a physical prototype.
 - [Filament drybox](filament-drybox/README.md): a passive spool holder with a
   bearing-supported spindle, removable through-wall crank, filament outlet and
   two removable desiccant boxes.
+- [Lift-off crank feeder](lift-off-feeder/README.md), the canonical manual
+  filament feeder for the drybox. It has a removable crank head, a keyed drive
+  wheel, and a separate screw lid for storage.
 
 ## Tools
 
