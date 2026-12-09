@@ -21,7 +21,7 @@ Reuse the crank arm, headed axle and front retaining nut from the square-drive t
 
 The keyed hub has a deeper entry chamfer at both faces. Its working clearance is 0.05 mm per side. Line up the drive hub's four rounded lobes with the TPU tire and press the hub through the tapered lip until it seats. Print the finger grip and its pin captive in PLA. Use the screwdriver slot to seat the pin against the existing crank arm and check that the grip spins freely. The last half-turn of the pin has a closer thread fit. Verify the tire stays keyed under feed load and the grip pin stays seated after repeated cranking.
 
-Follow the curved arrow on the handle side of the head to crank counterclockwise. The straight arrow on top shows the outgoing filament direction. The raised bar on the storage lid gives you a grip from above. Its TPU gasket has a 2.02 mm free height and stands 0.60 mm proud of the groove. The first print should be checked for comfortable lid seating, airtightness, and smooth feed at the tighter gap.
+Follow the curved arrow on the handle side of the head to crank counterclockwise. The straight arrow on top shows the outgoing filament direction. The raised bar on the storage lid gives you a grip from above. Enable tree supports when slicing the lid in its exported orientation. The bar sits on the bed and the outside of the lid needs support below it. Its TPU gasket has a 2.02 mm free height and stands 0.60 mm proud of the groove. The first print should be checked for comfortable lid seating, airtightness, and smooth feed at the tighter gap.
 
 ## Prototype record
 
