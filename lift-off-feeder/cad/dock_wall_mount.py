@@ -38,7 +38,7 @@ liner_tip = bench['TUBE_END']
 collar_bottom = 3.68
 neck_roof = 3.28
 floor_z = -15.0
-wheel_gap = 1.10
+wheel_gap = bench['STORAGE_WHEEL_GAP']
 journal_clearance = .16
 
 

@@ -1,6 +1,6 @@
 # Lift-off crank feeder
 
-This is the canonical manual feeder for the filament drybox. It uses a drybox-mounted housing with a separate upright-printed wall insert. The square-drive crank and the head lift out so the screw lid can compress the captured TPU gasket against the base. The PLA drive hub keys onto the axle and drives a separate 95A TPU tire. Raising the 693 bearing and its fastener seats by 0.15 mm gives the existing tire a 1.10 mm centered nominal gap. The neck carries the crank load and encloses the inlet PTFE liner. The original drybox cap covers the right-side HANGLIFE PC4-M10 fitting for storage.
+This is the canonical manual feeder for the filament drybox. It uses a drybox-mounted housing with a separate upright-printed wall insert. The square-drive crank and the head lift out so the screw lid can compress the captured TPU gasket against the base. The PLA drive hub keys onto the axle and drives a separate 95A TPU tire. The 693 bearing has a 0.90 mm nominal gap to the tire with the axle centered. The neck carries the crank load and encloses the inlet PTFE liner. The original drybox cap covers the right-side HANGLIFE PC4-M10 fitting for storage.
 
 ## Build
 
@@ -21,9 +21,11 @@ Reuse the crank arm, headed axle and front retaining nut from the square-drive t
 
 The keyed hub has a deeper entry chamfer at both faces. Its working clearance is 0.05 mm per side. Line up the drive hub's four rounded lobes with the TPU tire and press the hub through the tapered lip until it seats. Print the finger grip and its pin captive in PLA. Use the screwdriver slot to seat the pin against the existing crank arm and check that the grip spins freely. The last half-turn of the pin has a closer thread fit. Verify the tire stays keyed under feed load and the grip pin stays seated after repeated cranking.
 
+Follow the curved arrow on the handle side of the head to crank counterclockwise. The straight arrow on top shows the outgoing filament direction. The raised bar on the storage lid gives you a grip from above. Its TPU gasket has a 2.02 mm free height and stands 0.60 mm proud of the groove. The first print should be checked for comfortable lid seating, airtightness, and smooth feed at the tighter gap.
+
 ## Prototype record
 
-The revised PLA base and keyed hub were printed together and the owner reported that the feeder works. This revision includes the raised outlet guide ramp, reinforced inlet and 1.10 mm nominal bearing gap. Storage airtightness has not been measured.
+The revised PLA base and keyed hub were printed together and the owner reported that the feeder works. That print included the raised outlet guide ramp, reinforced inlet and 1.10 mm nominal bearing gap. Storage airtightness has not been measured.
 
 The earlier two-plate project is `Lift-off feeder - Full redesign prototype.3mf`. The archived local print receipt has SHA-256 `8af02aff97dd42f7ec2eccfb5282f30bbce440415f0ec8404a09d2a4d6a4526d`. The source build produces the CAD and print meshes. The receipt preserves the actual Bambu Studio project and its settings.
 
