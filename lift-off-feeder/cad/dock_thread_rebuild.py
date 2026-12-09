@@ -45,7 +45,9 @@ JOURNAL_BIAS = .20
 AXLE_PITCH = 3.0
 WRAPPED_R = AXLE_Z + .83 - NIP
 BEARING_Z = -4.83
-BEARING_SEAT_Z = BEARING_Z + (.15 if args.storage_cap else 0)
+STORAGE_WHEEL_GAP = .90
+BEARING_SEAT_Z = BEARING_Z + (1.25 - STORAGE_WHEEL_GAP if args.storage_cap else 0)
+DRIVER_PORT_RISE = .20 if args.storage_cap else 0
 DRIVER_R = 5.10
 GRIP_X = -33.5
 
@@ -262,7 +264,7 @@ def driver_profile(radius):
     return teardrop(radius)
 
 
-port=along_y(driver_profile(DRIVER_R).extrude(18.55).translate([0,0,-27]),BEARING_Z)
+port=along_y(driver_profile(DRIVER_R).extrude(18.55).translate([0,0,-27]),BEARING_Z+DRIVER_PORT_RISE)
 base-=port
 
 # A replaceable TPU stopper seals on the unthreaded port wall. The free
@@ -288,7 +290,7 @@ def driver_plug(extra):
 
 
 plug_print=driver_plug(.19)
-plug_installed=driver_plug(-.016)-base
+plug_installed=driver_plug(-.016).translate([0,0,DRIVER_PORT_RISE])-base
 
 # Fresh one-piece frame. The 3 mm rim is the clamp face; two full webs
 # surround the axle, and two thick longitudinal webs tie them together.
@@ -347,6 +349,16 @@ if args.print_feedback:
     for x in (-5.0,-2.8,-.6):
         arrow-=box((x-.38,-9.7,25.06),(x+.38,-7.5,25.36))
     head+=arrow
+    if args.storage_cap:
+        # Counterclockwise from the crank side moves the bottom of the tire toward +X.
+        def around_axle(radius, degrees):
+            angle=np.deg2rad(degrees)
+            return np.column_stack((radius*np.cos(angle),AXLE_Z+radius*np.sin(angle)))
+
+        angles=np.linspace(62,143,21)
+        arc=np.vstack((around_axle(9.15,angles),around_axle(8.25,angles[::-1])))
+        tip=np.vstack((around_axle(7.55,[138]),around_axle(9.85,[138]),around_axle(8.70,[154])))
+        head-=xz_prism(arc,-13.76,-13.20)+xz_prism(tip,-13.76,-13.20)
 
 if args.sketch_key:
     # Top view of Nick's sketch, with the filament axis running left/right.
@@ -594,7 +606,7 @@ assert all(overlap(grip.translate([0,0,d]),pin)>.02 for d in (-.68,.68))
 if args.storage_cap:
     assert overlap(grip_pin.translate([0,.003,0]),rotor)<.002,'Grip pin must reach the shoulder'
     assert overlap(grip_pin.translate([0,.045,0]),rotor)>.02,'The pin shoulder must seat on the crank'
-assert overlap(plug_print,base)>2,'The free TPU plug must compress on insertion'
+assert overlap(plug_print.translate([0,0,DRIVER_PORT_RISE]),base)>2,'The free TPU plug must compress on insertion'
 if args.captive_collar:
     pull_test=2.0 if args.sketch_key else .85
     for angle in range(0,360,15):
@@ -685,6 +697,10 @@ if args.storage_cap:
     lid-=thread(3.64,face,*main_thread,clearance=.38,runout=0)
     for angle in range(0,360,60):
         lid-=cylinder(3.6,3.64,10.87).translate([29.87,0,0]).rotate([0,0,angle])
+    # A broad bar provides leverage from above and a flat bed contact in the crown-down print pose.
+    grip_base=[cylinder(5.0,10.82,10.86).translate([x,0,0]) for x in (-15.5,15.5)]
+    grip_top=[cylinder(3.5,16.65,16.75).translate([x,0,0]) for x in (-13.75,13.75)]
+    lid+=m.Manifold.batch_hull(grip_base+grip_top)
     lid-=sealed_profile(FACE_GROOVE)
     free_gasket=sealed_profile(FACE_GASKET)
     groove=sealed_profile(FACE_GROOVE)
@@ -693,7 +709,8 @@ if args.storage_cap:
         return cylinder(outer,z-.02,z)-cylinder(inner,z-.025,z+.01)
 
     land=ring_witness(21.18,21.49,face)
-    minimum_crush=.27
+    minimum_crush=.35
+    bead_edges=[radius for radius,depth in FACE_GASKET if depth == -GASKET_PROUD]
     pulled=sealed_profile(FACE_GASKET,.12).translate([0,0,-.85])
     cap_checks={
         'thread_cycle_max_overlap_mm3':max(
@@ -707,7 +724,7 @@ if args.storage_cap:
         'hard_stop_overlap_mm3':overlap(lid.translate([0,0,-.075]),base),
         'gasket_proud_mm':GASKET_PROUD,
         'gasket_free_height_mm':GROOVE_DEPTH+GASKET_PROUD,
-        'gasket_bead_face_width_mm':.80*(26.85-26.16),
+        'gasket_bead_face_width_mm':.80*(max(bead_edges)-min(bead_edges)),
         'nominal_axial_squeeze':GASKET_PROUD/(GROOVE_DEPTH+GASKET_PROUD),
         'nominal_gland_fill':free_gasket.volume()/(groove^cylinder(24,face,face+GROOVE_DEPTH+.01)).volume(),
     }

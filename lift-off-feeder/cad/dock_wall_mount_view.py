@@ -21,7 +21,7 @@ replace('disabled>Exploded</button>', 'disabled>Exploded mount</button>')
 replace('disabled>Filament section</button>', '''disabled>Filament cutaway</button>
     <button data-mode="storage" aria-pressed="false" disabled>Storage cutaway</button>
     <button data-mode="underside" aria-pressed="false" disabled>Base underside</button>
-    <button id="turn" aria-pressed="false" disabled>Turn crank</button>''')
+    <button id="turn" aria-pressed="false" disabled>Turn to feed</button>''')
 replace('      <ul id="parts"></ul>', '''      <p id="explanation" aria-live="polite"></p>
       <ul id="parts"></ul>''')
 replace('footer{margin-top:.75rem;font-size:.85rem}', '''footer{margin-top:.75rem;font-size:.85rem}
@@ -77,9 +77,9 @@ const operatingParts=new Set(['thread-collar','solid-head','thread-rotor','grip-
   'headed-axle','front-nut','wheel-hub','thread-tread']);
 const rotatingParts=new Set([...operatingParts].filter(id=>id!=='solid-head'&&id!=='thread-collar'));
 const descriptions={
-  assembled:'The upright-printed green insert locks into the blue neck. The existing PC4-M10 grips the outlet tube. Turn the crank to see the nominal wall clearance.',
-  section:'The existing tire sits 1.10 mm from the lower bearing with the axle centered. The bearing, screw and nut seats are 0.15 mm higher. Filament travels from the drybox on the left. The raised outlet ramp brings a low filament tip to the flared tube entrance. Keep the inlet tube exit into the wheel chamber square and deburred.',
-  storage:'The top lid tightens against the captured TPU gasket. The side cap seals over the exposed O-ring and leaves 3 mm beyond a 20 mm filament tail.',
+  assembled:'Viewed from the handle side, turn the crank counterclockwise to feed filament to the right. The curved arrow marks the crank direction. The straight arrow marks the filament direction.',
+  section:'The nominal gap is 0.90 mm with the axle centered. The bearing seat is 0.20 mm higher than on the tested base. Filament travels from the drybox on the left. The raised outlet ramp brings a low filament tip to the flared tube entrance.',
+  storage:'The raised top bar gives you a grip for turning the lid. The captured TPU bead stands 0.60 mm proud before compression. The side cap seals over the exposed O-ring and leaves 3 mm beyond a 20 mm filament tail.',
   exploded:'The green insert pushes into the blue neck and turns a quarter turn to lock. The outlet cap screws over the fitting after you remove the outlet tube.',
   underside:'The feeder base, neck, and wall flange sit on one plane. That gives the neck a continuous first layer all the way to the flange.',
 };
@@ -160,7 +160,7 @@ replace('  renderer.setAnimationLoop(()=>{', '''  let angle=0;
   let previousFrame;
   renderer.setAnimationLoop((now)=>{
     if(turning){
-      angle=(angle+Math.min(now-(previousFrame??now),50)*.00155)%(2*Math.PI);
+      angle=(angle-Math.min(now-(previousFrame??now),50)*.00155)%(2*Math.PI);
       for(const {mesh} of parts){
         if(!rotatingParts.has(mesh.name))continue;
         mesh.rotation.y=angle;
