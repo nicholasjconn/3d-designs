@@ -63,7 +63,7 @@ async function illustrator(){
    ctx.fillStyle='#fff';ctx.font='bold '+w*.033+'px Arial';ctx.textAlign='center'
    ctx.fillText('45°',start[0]+w*.11,start[1]-w*.029)
    dot(p,'#74eff4','S')
-   dot(point('Elbow',0,0,5),'#ff9050','E');dot(point('Follower',-18,0,5),'#ff9050','F')
+   dot(point('Elbow',-22,0,5),'#ff9050','E');dot(point('Follower',-18,0,5),'#ff9050','F')
    for(let i=1;i<=3;i++)dot(point('Guide-'+i,0,0,5),'#ffdb61',i)
  }
  return function draw(s,amount,w=1360,h=1020){

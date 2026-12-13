@@ -64,7 +64,7 @@ def placed(n):
 for i in range(360):
     t = radians(i)
     transforms = poses(t)
-    pins = [("Elbow", 0), ("Follower", -R)] + [
+    pins = [("Elbow", -L), ("Follower", -R)] + [
         ("Guide-" + str(k), 0) for k in (1, 2, 3)
     ]
     for name, offset in pins:
@@ -207,3 +207,121 @@ assert (wheel.translate((0,0,.9)) ^ cover).volume() > 40
 assert len(arrows.decompose()) == 2
 assert (arrows ^ cover.slice(17)).area() > arrows.area()-.001
 print("Captive spinner, guard overlap and full crank sweep passed")
+
+# Verify the actual seats. Axial travel past each hard stop must cut into
+# the fixed member, while the adjacent link remains clear at full depth.
+def seated(label, fast, seat, direction, link=None):
+    assert abs((fast ^ seat).volume()) < .0001, label
+    assert (fast.translate(np.array(direction)*.15) ^ seat).volume() > .15, label
+    if link is not None:
+        assert fast.min_gap(link,1) > .28, label
+    print(label, "stop passed")
+
+
+def travel(label, fast, seat, pitch, distance):
+    # Right-hand thread with its axis along Z in the local test frame.
+    for z in np.linspace(0,distance,1+int(abs(distance)*12/pitch)):
+        moving = put(fast,0,0,z*360/pitch,z)
+        assert abs((moving ^ seat).volume()) < .0001, (label,z)
+    print(label, "withdrawal passed")
+
+
+def local(m,x=0,y=0,angle=0):
+    return m.translate((-x,-y,0)).rotate((0,0,-angle))
+
+
+seated("Shoulder",pivot,deck,(0,0,-1),solid["Body"])
+travel("Shoulder",local(pivot,P),local(deck,P),SHOULDER_PITCH,9)
+# Center the body and its fastener on the tail pivot for the insertion test.
+tongue = local(solid["Body"], -L)
+elbow = local(solid["Elbow"], -L)
+seated("Elbow", elbow, tongue, (0, 0, -1), solid["Tail"])
+travel("Elbow", elbow, tongue + solid["Tail"], ELBOW_PITCH, 5.2)
+seated("Reef",solid["Reef"],base,(0,0,-1))
+travel("Reef",solid["Reef"],base,REEF_PITCH,7)
+assert solid["Reef"].min_gap(deck,1) > .69
+assert (solid["Reef"] ^ deck).volume() < .0001
+seated("Follower",solid["Follower"],solid["Tail"],(0,0,1))
+travel("Follower",local(solid["Follower"],-R),local(solid["Tail"],-R),REAR_PITCH,-7.2)
+for j,x in enumerate((18,34),1):
+    name = "Mount-"+str(j)
+    screw = solid[name]
+    seated(name,screw,deck,(0,0,1))
+    assert screw.bounding_box()[2] > 8.8
+    cx,cy = polar(x,radians(HEAD))
+    travel(name,local(screw,P+cx,cy),local(solid["Jaw"],P+cx,cy),MOUNT_PITCH,-4)
+    assert screw.min_gap(solid["Hinge"],1) > .8
+
+# Check the hinge in its own frame, including straight insertion through
+# both free bores and the final turns into the far cheek.
+def cheek(m):
+    return local(m,P,0,HEAD).translate((-JX,0,-18.1-JZ)).rotate((90,0,0))
+
+
+fixed, shaft, moving = [cheek(solid[n]) for n in ("Jaw","Hinge","Shark")]
+seated("Hinge",shaft,fixed,(0,0,1),moving)
+travel("Hinge",shaft,fixed+moving,JAW_PITCH,-4)
+for z in range(4,26):
+    assert shaft.translate((0,0,-z)).min_gap(fixed+moving,1) > .2
+
+for j in ("1","2","3"):
+    shoe, wake, fish, pin = [solid[n+"-"+j] for n in ("Runner","Wake","Minnow","Guide")]
+    seated("Guide-"+j,pin,shoe,(0,0,1))
+    assert (pin ^ wake).volume() < .0001
+    assert (shoe ^ fish).volume() < .0001 and (shoe ^ wake).volume() < .0001
+    assert (shoe ^ fish.rotate((0,0,15))).volume() > .1
+    travel("Guide-"+j,pin,shoe+wake+fish,GUIDE_PITCH,-6)
+    assert pin.translate((0,0,-7)).min_gap(shoe,1) > .3
+print("All joint checks passed")
+
+# With the wheel at the illustrated assembly angle, insert the lifter
+# from above before lowering the skull and threading the axle.
+transforms = poses(radians(45))
+rod, upper = placed("Lifter"), placed("Shark")
+for dz in range(0,37):
+    offset = (0,0,dz)
+    assert rod.translate(offset).min_gap(solid["Jaw"]+deck,1) > .3
+    assert upper.translate(offset).min_gap(solid["Jaw"],1) > .39
+    assert abs((upper.translate(offset) ^ rod).volume()) < .0001
+print("Top access for lifter and upper jaw passed")
+
+# Cross sections through the finished solids. Check the plastic around the
+# threads, not just the distance between the screw and its mating surface.
+def annulus(name, z, xy, r1, r2):
+    inner = disk(r1, *xy)
+    ring = disk(r2, *xy) - inner
+    assert (ring - solid[name].slice(z)).area() < 1e-5, (name, z)
+
+
+for dz in np.arange(.1, 5.3, .2):
+    annulus("Jaw", 18.1 + dz, (px, py), 2.60, 3.92)
+for dz in np.arange(.1, 6.2, .2):
+    annulus("Tail", 23.2 + dz, (-R, 0), 3.13, 4.45)
+# The rear screw ends below the cone. Require a full millimeter of roof.
+assert (cyl(1.02, 31.56, 32.56, -R) - solid["Tail"]).volume() < 1e-5
+for j in ("1", "2", "3"):
+    for dz in np.arange(.1, 6.25, .2):
+        annulus("Minnow-"+j, 19.85 + dz, (0, 0), 2.71, 4.0)
+    for dz in np.arange(.1, 1.4, .2):
+        annulus("Wake-"+j, 18.45 + dz, (0, 0), 2.81, 4.0)
+        annulus("Runner-"+j, 8.6 + dz, (0, 0), 3.48, 4.8)
+for x,y in anchors:
+    annulus("Guard", 16.0, (x, y), 8.46, 10.85)
+    # The skirt should clear the shank without leaving a thin lip.
+    if x < D:
+        assert (disk(10.8,x,y) ^ cover.slice(14)).area() < 1e-5
+
+# Put the actual printed key into each driver recess, blade first.
+for name, _, _, rot in parts:
+    if name.split("-")[0] not in {"Follower","Guide","Mount","Elbow","Hinge","Shoulder"}:
+        continue
+    screw_part = solid[name].rotate(rot)
+    x,y,z,u,v,_ = screw_part.bounding_box()
+    angle = HEAD if name.startswith("Mount") else 0
+    blade = solid["Slot-key"].translate((0,1,-.5)).rotate((-90,0,angle))
+    fitted_key = blade.translate(((x+u)/2,(y+v)/2,z+.95))
+    assert fitted_key.min_gap(screw_part,1) > .09, name
+    if name.startswith("Guide") or name == "Follower":
+        annulus(name, solid[name].bounding_box()[2]+.6,
+                (-R if name == "Follower" else 0,0), 1.61, 2.68)
+print("Socket walls and printed driver fit passed")

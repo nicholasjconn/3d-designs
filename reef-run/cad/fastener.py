@@ -70,3 +70,19 @@ def thumbscrew():
     stem = helix() ^ blank.rotate((0, 0, .81))
     bore = M.cylinder(19,2.6,2.6,64)
     return ((cap + stem) - bore).simplify(.0005)
+
+
+def thread(radius, pitch, height, clearance=0):
+    """Scale the guard profile, keeping the same helix phase at z=0 on both parts."""
+    scale = radius / MAJOR
+    form = helix(clearance / scale).scale((scale, scale, pitch / PITCH))
+    return (form ^ M.cylinder(height, radius+1, radius+1, 72)).simplify(.0001)
+
+
+def drive_slot(half_length):
+    """Recess in the bed-facing end with a pitched roof above the blade."""
+    outline = C([[(-.65,-.2),(.65,-.2),(.65,1.05),(0,1.95),(-.65,1.05)]])
+    cut = outline.extrude(2*half_length).rotate((90,0,90)).translate((-half_length,0,0))
+    # Round the drive corners while retaining the full blade contact depth.
+    slot = C.square((2*half_length-.7,.6), True).offset(.35, circular_segments=24)
+    return cut ^ slot.extrude(2.4).translate((0,0,-.25))

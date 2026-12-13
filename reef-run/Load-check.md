@@ -2,6 +2,27 @@
 
 **For adult prototype evaluation.** No physical retention, fatigue or impact tests have been performed. The production film shows an earlier design. The stepped rim and screws are new and still need a physical fit check.
 
+## Reinforced parts
+
+The figures below describe the digital model. Horizontal distances are
+measured in sections through the combined colour volumes. The cap depth
+is vertical. These are local dimensions, not minimum strength ratings.
+
+| Area | Revision | Check |
+| --- | --- | --- |
+| Tail follower | Shorter blind thread and screw, reinforced entry | 5.8 mm engagement, 0.4 mm tip gap, about 1.35 mm of roof at the sampled edge |
+| Fish | Flat pad around the screw socket and key pocket | About 1.48 mm around the thread and 1.40 mm at the key corner |
+| Lower jaw | Rounded pad around the smooth lifter guide | 1.46 mm narrowest sampled wall, closed from the first layer |
+| Runner | Wider lower flange and matching tapered seat | 1.52 mm at the recess, 8.6 mm travel |
+| Wake | Offset key and matching runner tab | 1.26 mm of plastic between openings on all seven layers |
+| Drive slots | Shorter, rounded ends with the recess backed by the shaft on capped screws | At least 1.10 mm at the smallest screw corners, 2.6 mm printed blade fits in CAD |
+| Guard | Four thin crescents removed beneath the seat | 2.10 mm upper plate remains continuous around the screw holes |
+
+Check the rear socket roof for pinholes and the belly and jaw for breakout.
+Inspect the key bridges and slot ends after removing the brims. Test screw
+fit with light pressure. Stop at any cracking, whitening or binding.
+Do not mix the earlier long rear screw with this tail.
+
 ## Guard retention
 
 A stepped seat locates the cover horizontally. Six independent, right-hand
@@ -39,7 +60,11 @@ The previous snap crank has two 1.6 × 8 mm springs. Four filament paths run alo
 
 The candidate removes both springs. A continuous disk connects the crank to the small gear. A 17.3 mm flange captures the rotating grip. The assembly fits through the larger dial opening down to the gear teeth, which the guard overlaps. The 0.45 mm radial bearing gap still requires a check on a real print.
 
-The new H2D slice uses four wall loops throughout. On a sample through the 11.6 mm grip spindle, the wall path centers lie at radii of 4.38, 4.79, 5.20 and 5.59 mm. On the previous 9 mm spindle, the two radii were 3.90 and 4.29 mm.
+The turquoise axle continues into the broad grip collar. Orange starts
+18.6 mm above the print bed. Inspect the color boundary for splitting and
+check free rotation before mounting the crank.
+
+The H2D project uses four wall loops throughout. On a prior slice of the unchanged crank through the 11.6 mm grip spindle, the wall path centers lie at radii of 4.38, 4.79, 5.20 and 5.59 mm. On the previous 9 mm spindle, the two radii were 3.90 and 4.29 mm.
 
 ## Illustrative load comparison
 
@@ -55,8 +80,9 @@ The estimate treats the walls as a continuous hollow circle with an empty core, 
 ## Remaining concerns
 
 - **Guard.** Carry the unit by its base. Periodically check all six screws for loosening or thread damage. Stop if any head lifts or a joint opens. The design has no child-resistant certification.
-- **Fish.** The twin 3.3 mm upright pegs on each slider are supported by the wake and fish sockets after assembly. Side loads on a fish can concentrate at a single root. Do not pull on the fish. Inspect the pegs before and after assembly.
-- **Other parts.** The 3.6 mm hinge pin is supported on two cheeks. The longer 5.4 mm rear follower can bend if a wheel is forced down with its pins outside the channel. The thin fins and coral tips are decorative. Support parts at the hub or base, away from the tips.
+- **Fish.** One screw passes through the runner and wake into the belly. A tab sets the heading. The screw also follows the groove, so side loads can bend its neck. Check for loosening and cracks around the slot, tab and thread root. Do not lift by the fish.
+- **Stops.** The 7.82 mm shoulder journal seats against the deck. The head clears the body by 0.55 mm in CAD. The 5.14 mm jaw journal stops on the far cheek. The lower jaw uses two screws inserted from below. A positive stop controls depth only. Overtightening can still crush a seat or strip the thread. The tail screw (Elbow) has an 8.36 mm journal that seats on the tongue. Its 12.5 mm span leaves 1 mm of vertical play for the 11.5 mm tail hub. The 9.04 mm bore gives 0.34 mm of radial clearance. Check both pivots for loosening after turning the crank.
+- **Other parts.** The 5.14 mm hinge journal is supported on two cheeks. The longer 5.4 mm rear follower can bend if a wheel is forced down with its pins outside the channel. The thin fins and coral tips are decorative. Support parts at the hub or base, away from the tips.
 
 ## Before use
 

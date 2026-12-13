@@ -1,19 +1,32 @@
 // H2D project placements in mm, then XYZ rotations in degrees. Filament estimates from the matching Studio slice.
-const plates = [{"number":1,"label":"Lagoon and shark","seconds":27958,"grams":288.7,"materials":[["#fff5dc",8.13,0],["#122f50",268.44,1],["#26bfca",12.13,1]],
-  "parts":{"Lagoon":[135.0,110.86,-0.0,0,0,90],
+const plates = [{"number":1,"label":"Shark and base","seconds":23391.02,"grams":268.0219,"tower":[242.52,236.53,279.98,273.07],
+  "materials":[["#122f50",260.58,0],["#fff5dc",7.07,1],["#d0c8b4",0.38,1]],
+  "parts":{"Lagoon":[135.0,110.86,0.0,0,0,90],
   "Jaw":[207.32979,18.98713,-18.1,0,0,0],
   "Shark":[211.51269,73.51542,-24.5,0,0,0],
   "Body":[279.925,153.99999,-18.1,0,0,0],
   "Tail":[283.29907,190.0,-23.2,0,0,0],
-  "Hinge":[48.48574,261.09999,76.7296,-90,78,0],
-  "Shoulder":[-2.0,291.0,37.25,180,0,0],
-  "Elbow":[83.0,290.99999,37.5,180,0,0],
-  "Guide-1":[189.885,290.99999,-4.45,0,0,0],
-  "Guide-2":[204.885,290.99999,-4.45,0,0,0],
-  "Guide-3":[219.885,290.99999,-4.45,0,0,0],
-  "Follower":[237.885,257.0,-4.55,0,0,0],
-  "Lifter":[-12.30495,207.75774,-3.65,0,0,0]}},
-{"number":3,"label":"Guard and school","seconds":14974,"grams":103.25,"materials":[["#fff5dc",79.14,0],["#122f50",4.81,1],["#26bfca",1.6,1],["#ff773c",17.7,1]],
+  "Hinge":[39.51426,332.90001,77.3296,90,102,0],
+  "Shoulder":[-21.0,273.0,37.25,180,0,0],
+  "Elbow":[66.0,248.0,37.5,180,0,0],
+  "Guide-1":[220.0,301.0,-4.45,0,0,0],
+  "Guide-2":[240.0,301.0,-4.45,0,0,0],
+  "Guide-3":[260.0,301.0,-4.45,0,0,0],
+  "Follower":[238.0,257.0,-4.55,0,0,0]}},
+{"number":2,"label":"Water and crank","seconds":16638.98,"grams":159.9917,"tower":[241.61,235.62,280.89,273.98],
+  "materials":[["#26bfca",149.89,0],["#fff5dc",3.47,1],["#ff773c",5.72,1],["#d0c8b4",0.91,1]],
+  "parts":{"Water":[137.0,118.0,-8.6,0,0,0],
+  "Crank":[109.0,270.0,-8.6,0,0,0],
+  "Runner-1":[268.00001,54.0,-8.6,0,0,0],
+  "Runner-2":[268.00001,82.0,-8.6,0,0,0],
+  "Runner-3":[268.00001,110.0,-8.6,0,0,0],
+  "Wake-1":[206.0,244.99999,-18.45,0,0,0],
+  "Wake-2":[206.0,270.99999,-18.45,0,0,0],
+  "Wake-3":[206.0,296.99999,-18.45,0,0,0],
+  "Mount-1":[206.7424,125.39334,-8.85,0,0,0],
+  "Mount-2":[210.06899,135.74298,-8.85,0,0,0]}},
+{"number":3,"label":"Guard, school and lifter","seconds":15332.82,"grams":103.0807,"tower":[241.62,235.63,284.93,278.47],
+  "materials":[["#fff5dc",78.43,0],["#122f50",4.83,1],["#26bfca",1.6,1],["#ff773c",17.86,1],["#d0c8b4",0.36,1]],
   "parts":{"Guard":[135.0,110.86,17.3,180,0,90],
   "Minnow-1":[268.09999,125.45,-19.85,0,0,0],
   "Minnow-2":[271.89999,159.45,-19.85,0,0,0],
@@ -23,17 +36,11 @@ const plates = [{"number":1,"label":"Lagoon and shark","seconds":27958,"grams":2
   "Lock-3":[125.99998,147.77417,24.5,180,0,0],
   "Lock-4":[390.99999,66.77417,24.5,180,0,0],
   "Lock-5":[247.99999,68.77418,24.5,180,0,0],
-  "Lock-6":[125.99998,139.77418,24.5,180,0,0]}},
-{"number":2,"label":"Water and reef","seconds":25389,"grams":206.54,"materials":[["#26bfca",149.88,0],["#fff5dc",30.06,1],["#ff773c",26.6,1]],
-  "parts":{"Water":[137.0,118.0,-8.6,0,0,0],
-  "Crank":[109.0,270.0,-8.6,0,0,0],
-  "Runner-1":[268.00001,54.0,-8.6,0,0,0],
-  "Runner-2":[268.00001,82.0,-8.6,0,0,0],
-  "Runner-3":[268.00001,110.0,-8.6,0,0,0],
-  "Wake-1":[206.0,244.99999,-18.45,0,0,0],
-  "Wake-2":[206.0,270.99999,-18.45,0,0,0],
-  "Wake-3":[206.0,296.99999,-18.45,0,0,0],
-  "Reef":[273.0,174.0,-18.8,0,0,0]}}]
+  "Lock-6":[125.99998,139.77418,24.5,180,0,0],
+  "Lifter":[203.69505,22.75774,-3.65,0,0,0]}},
+{"number":4,"label":"Reef","seconds":5111.3,"grams":30.9268,"tower":[240.69,234.71,274.83,268.62],
+  "materials":[["#ff773c",6.43,0],["#fff5dc",19.17,1],["#26bfca",5.32,1]],
+  "parts":{"Reef":[185.0,190.0,-18.8,0,0,0]}}]
 
 // OrbitControls also supports Shift-drag, right drag and two-finger pan.
 function dragControls(camera,canvas,toolbar){
@@ -61,14 +68,15 @@ function dragControls(camera,canvas,toolbar){
 function plateViews(objects){
   const {T}=REEF
   const colors={'#122f50':'Dark Blue Matte','#fff5dc':'Jade White Basic',
-                '#26bfca':'Turquoise Basic','#ff773c':'Mandarin Orange Matte'}
+                '#26bfca':'Turquoise Basic','#ff773c':'Mandarin Orange Matte',
+                '#d0c8b4':'Support for PLA/PETG'}
   const duration=seconds=>{
     const mins=Math.round(seconds/60)
     return Math.floor(mins/60)+' h '+mins%60+' min'
   }
   const total=key=>plates.reduce((n,p)=>n+p[key],0)
   const grams=n=>n.toFixed(1)+' g'
-  document.querySelector('#total').textContent=duration(total('seconds'))+' · '+grams(total('grams'))+' PLA'
+  document.querySelector('#total').textContent=duration(total('seconds'))+' · '+grams(total('grams'))+' total'
   const grid=document.querySelector('#beds')
   const dialog=document.querySelector('#detail')
   for(const plate of plates){
@@ -79,11 +87,11 @@ function plateViews(objects){
       (nozzle?'Right AMS':'Left')+'</td><td>'+g.toFixed(2)+' g</td></tr>').join('')
     const title='Plate '+plate.number+' · '+plate.label
     card.innerHTML='<small>Plate '+plate.number+' &nbsp; / &nbsp; '+Object.keys(plate.parts).length+
-      ' parts</small><h3>'+plate.label+'</h3><div class="inspect"><div class="surface"></div>'+
+      (Object.keys(plate.parts).length===1?' part':' parts')+'</small><h3>'+plate.label+'</h3><div class="inspect"><div class="surface"></div>'+
       '<div class="tools"><div class="drag"></div><button class="home">Reset</button>'+
       '<button class="expand">Expand</button></div></div>'+
       '<div class="estimate">'+duration(plate.seconds)+'<span>'+grams(plate.grams)+'</span></div>'+
-      '<table><thead><tr><th>PLA</th><th>Feed</th><th>Weight</th></tr></thead><tbody>'+rows+'</tbody></table>'
+      '<table><thead><tr><th>Material</th><th>Feed</th><th>Weight</th></tr></thead><tbody>'+rows+'</tbody></table>'
     grid.append(card)
     const inspect=card.querySelector('.inspect'),surface=card.querySelector('.surface')
     const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
@@ -128,10 +136,14 @@ function plateViews(objects){
     lines.setAttribute('position',new T.Float32BufferAttribute(gridPoints,3))
     const marks=new T.LineSegments(lines,new T.LineBasicMaterial({color:0xd5e9e5}))
     marks.position.z=-.2
-    scene.add(bed,marks)
+    const [x,y,x2,y2]=plate.tower
+    const tower=new T.Mesh(new T.PlaneGeometry(x2-x,y2-y),
+      new T.MeshBasicMaterial({color:0xf58971,transparent:true,opacity:.88}))
+    tower.position.set((x2+x)/2-175,(y2+y)/2-160,-.1)
+    scene.add(bed,marks,tower)
 
     function render(){
-      bed.visible=marks.visible=camera.position.z>ctrl.target.z
+      bed.visible=marks.visible=tower.visible=camera.position.z>ctrl.target.z
       renderer.render(scene,camera)
       renderer.shadowMap.autoUpdate=false
     }

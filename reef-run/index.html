@@ -15,7 +15,7 @@
 .heading,.estimate{justify-content:space-between}
 h2{font:bold clamp(32px,4vw,45px)/1.1 Georgia;margin:5px 0;letter-spacing:-.04em}
 #total{font-weight:700;font-size:20px;color:#126767}
-#beds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#beds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .bed,dialog{background:white;border:1px solid #d7e3df;border-radius:22px;padding:18px;color:inherit}
 .bed h3,dialog h3{margin:4px 0 15px;letter-spacing:-.03em}
 .surface{height:auto;aspect-ratio:1.14;background:linear-gradient(155deg,#f1f9f7,#deefec);border-radius:14px;overflow:hidden}
@@ -45,13 +45,14 @@ body:has(dialog[open]){overflow:hidden}#plates .fine{margin-top:16px}
 <div id="stage"></div><div id="status">Loading the reef…</div><p id="hint">Drag to look around. Use the slider to turn the crank.</p>
 <div class="manual"><div class="drag" id="mainDrag"></div><span>Shift-drag or use two fingers to pan. Scroll or pinch to zoom.</span></div>
 <footer><button id="play">Pause</button><label for="slider">One lap</label><input id="slider" type="range" min="0" max="360" step=".1" value="254"><button id="reset">Reset</button></footer></div>
-<p class="fine"><b>Engineering prototype.</b> The crank is integral with the small gear. Six orange starfish mark the thumbscrews that hold the guard. <a href="assembly.html#23">Removal guide</a> · <a href="print/Guard-fit.3mf" download>Try one screw first (31 min · 14 g)</a>. Test retention before handling. The film shows the earlier mechanism.</p>
+<p class="fine"><b>Reinforced prototype.</b> Pair the shortened rear follower with this tail and use the new fish sets together. The shoulder screw seats on the wheel and the tail screw seats on the body. Both stops leave room for the joints to swing. Each fish is fastened from below. Six orange starfish mark the thumbscrews that hold the guard. <a href="assembly.html#23">Removal guide</a> · <a href="print/Guard-fit.3mf" download>Try one screw first (31 min · 14 g)</a>. Test retention before handling. The film shows the earlier mechanism.</p>
 <section id="plates" aria-labelledby="platesTitle">
 <small>Bambu Lab H2D &nbsp; / &nbsp; 0.4 mm nozzles &nbsp; / &nbsp; 0.20 mm layers &nbsp; / &nbsp; 4 walls</small>
 <div class="heading"><h2 id="platesTitle">Print plates</h2><span id="total"></span></div>
-<p>Print <b>1 → 3 → 2</b> to keep white on the left for the first two plates. Then swap white and turquoise. Flip plate 3 over to see the artwork on the guard.</p>
+<p>Use the left spool for <b>dark blue → turquoise → white → orange</b> on plates 1–4. Load the other colors in the right AMS. Reserve one AMS slot for Bambu Support for PLA/PETG on plates 1–3. Keep Tree Slim enabled with the saved per-part overrides. Use support filament only at the interface.</p>
+<p class="fine">The coral square marks the prime tower footprint. Rotate plate 3 underneath to see the starfish and guard artwork.</p>
 <div id="beds"></div>
-<p class="fine">Bambu Studio estimates include purge and prime towers. The 3D views show the parts on a 20 mm grid. Allow extra time for plate and spool changes.</p>
+<p class="fine">Bambu Studio estimates include 514.5 g of parts, 0.65 g of supports and 46.9 g of purge and prime towers. There are 36 AMS changes and 222 nozzle switches. The 20 mm grid shows the parts without supports. Allow extra time for plate and spool changes.</p>
 <dialog id="detail" aria-labelledby="plateName"><h3 id="plateName"></h3></dialog>
 </section>
 <article><section><h3>Wiggle</h3><p>Two hinged sections follow the same winding groove. The middle of the shark bends first, then the tail flicks around. Two clockwise turns make one lap.</p></section>

@@ -3,8 +3,8 @@
 from math import *
 import numpy as np
 from manifold3d import Manifold as M, CrossSection as C, FillRule, OpType, Mesh
-from crank import crank
-from fastener import thumbscrew, socket_tool, SEAT, TOP
+from crank import crank, turn
+from fastener import thread, drive_slot, thumbscrew, socket_tool, SEAT, TOP
 from release import outputs
 from pathlib import Path
 import sys
@@ -48,14 +48,15 @@ def sumall(ms):
     return M.batch_boolean(ms, OpType.Add)
 
 
-def peg(r, a, b, x=0, y=0, extra=0.23):
-    # Short tapered lead and three yielding ribs. Nominal socket r + .16.
-    sh = cyl(r, a, b - 0.65) + M.cylinder(0.65, r, r - 0.5, 64).translate(
-        (0, 0, b - 0.65)
-    )
-    for i in range(3):
-        sh += cyl(0.5, a, b - 1, *polar(r + extra - 0.5, i * 2 * pi / 3), 24)
-    return sh.translate((x, y, 0))
+# Ledges on the smooth journals seat against fixed parts before the caps
+# reach the swiveling links. Axial dimensions are measured from these seats.
+SHOULDER_PITCH = 2.15
+ELBOW_PITCH = 1.73
+JAW_PITCH = 1.56
+REEF_PITCH = 3.0
+MOUNT_PITCH = 1.85
+GUIDE_PITCH = 1.9
+REAR_PITCH = 2.03
 
 
 def gear(n, offset=0):
@@ -100,16 +101,21 @@ base += slab(disk(73.58, n=240) - disk(56, n=240) - groove, 3.2, 8.1)
 for x, r in [(0, 85), (0, 36), (D, 39), (D, 12), (0, 18)]:
     base += slab(disk(r, x, n=240) - disk(r - 1.8, x, n=240), 3.2, 8.6)
 base += cyl(12, 3.2, 18.8) + cyl(6, 3.2, 17, D)
-base += peg(4.2, 18.8, 26.8)
+base += thread(6.85, REEF_PITCH, 6.4).translate((0,0,18.8))
 # Clear the full sweep of the shark. Bring the water out to the same
 # circular edge, leaving the gear shoulder under the guard.
 water_radius = 88.0
 opening = disk(water_radius + .7, n=360)
 cover = slab(footprint - opening - disk(40.75,D),15.2,TOP)
-cover += slab(footprint - register.offset(.4),SEAT,15.2)
-thread = socket_tool()
+skirt = footprint - register.offset(.4)
+# Relieve the four narrow crescents below the continuous seating plate.
 for x,y in anchors:
-    base -= thread.translate((x,y,0))
+    if x < D:
+        skirt -= disk(10.85,x,y)
+cover += slab(skirt,SEAT,15.2)
+guard_thread = socket_tool()
+for x,y in anchors:
+    base -= guard_thread.translate((x,y,0))
     cover -= cyl(8.45,SEAT-1,18,x,y)
 
 
@@ -223,7 +229,8 @@ add(
 )
 big, small = gear(92), gear(46, 0.5).translate((D, 0))
 deck = slab(big, 8.6, 14.6) + cyl(water_radius, 14.6, 18.1, n=360)
-deck -= cyl(12.35, 8, 19) + cyl(3.46, 8, 19, P)
+deck -= cyl(12.35, 8, 19)
+deck -= thread(2.9, SHOULDER_PITCH, 9.6, .27).translate((P,0,8.55))
 # Two relieved follower slots. The aft pin follows a curved path in the deck frame.
 paths = [chain(radians(t)) for t in np.arange(0, 60, 0.25)]
 slots = [
@@ -287,7 +294,9 @@ shell, foam_marks = crab()
 masters["Crank"] = M.compose([wheel, grip])
 dial, accents = paint(wheel, [("ivory", dial_mask(foam_marks)),
                                ("orange", dial_mask(shell))])
-add("Crank", "drive", ("aqua", dial), ("orange", grip), *accents)
+bottom,cap=grip.split_by_plane((0,0,-1),-27.2)
+assert bottom.bounding_box()[5]<27.21
+add("Crank", "drive", ("aqua", dial), ("aqua",bottom),("orange",cap), *accents)
 
 
 def loft(rows, n=48):
@@ -336,8 +345,9 @@ def pair(m):
     return m + m.mirror((0, 1, 0))
 
 
-def socket(s, px, r, h):
-    return s - cyl(r + 0.16, -1, h, px)
+def roof(radius, height):
+    # A tapered ceiling avoids support deep in a blind socket.
+    return M.cylinder(height, radius, max(.3, radius-height), 96)
 
 
 def creature(name, g, solids, x=0, y=0, t=0, z=18.1):
@@ -393,23 +403,35 @@ def crosspin(r, lo, hi):
 
 cheek = box(13.6, 22.4, 7.75, 11.6, 3, 11.8) + crosspin(4.4, 7.75, 11.6)
 jaw += pair(cheek)
-jaw -= crosspin(1.98, -14, 14)
-skull -= crosspin(2.16, -12, 12)
+# The outer cheek passes the journal. Its end bears on the inner cheek.
+# The bore roof rises slightly to reduce support on the running surfaces.
+def relief(r, span):
+    k = r / sqrt(2) - .03
+    return poly([(-k,k),(k,k),(.7,2*k-.7),(-.7,2*k-.7)]).extrude(span).rotate((90,0,0)).translate((JX,span/2,JZ))
+
+
+jaw -= crosspin(2.88, -14, -7.6) + relief(2.88,4.4).translate((0,-9.7,0))
+jaw -= put(thread(1.97, JAW_PITCH, 4.1, .24).rotate((-90,0,0)), JX, 7.75, 0, JZ)
+skull -= crosspin(2.9, -12, 12) + relief(2.9,15)
+# Carry the pushrod bore down to the deck with a rounded, full-width lip.
+jaw += turn([(0,0),(4.1,0),(4.1,2.5),(4.02,3.1),(3.65,4.1),
+             (3.4,4.6),(0,4.6)]).translate((TX,TY,0))
 jaw -= cyl(2.59, -1, 8, TX, TY)
-for x, r in [(18, 3.1), (34, 2.8)]:
-    jaw = socket(jaw, x, r, 4.15)
-    deck += put(peg(r, 18.1, 21.85, x), P, 0, HEAD)
-# Ribs engage only the two outer cheeks. Print vertical with head on bed.
-axle = cyl(1.8, 0, 23.7) + cyl(3.1, -1.5, 0)
-for z in (0, 19.8):
-    for i in range(3):
-        axle += cyl(0.43, z, z + 3.2, *polar(1.64, i * 2 * pi / 3), 24)
-axle = put(axle.rotate((-90, 0, 0)), JX, -11.65, 0, JZ)
-add(
-    "Hinge", "sea", ("navy", put(axle, P, 0, HEAD, 18.1)), rotation=(-90, 180 - HEAD, 0)
-)
+for i, x in enumerate((18,34), 1):
+    jaw -= thread(3.05, MOUNT_PITCH, 4.15, .26).translate((x,0,0))
+    pocket = cyl(3.35,8,19,x) + cyl(4.85,8,11.35,x)
+    deck -= put(pocket, P, 0, HEAD)
+    bolt = cyl(4.55,8.85,11.35) + cyl(2.74,11.35,18.1)
+    bolt += thread(3.05, MOUNT_PITCH, 3.88).translate((0,0,18.1))
+    bolt -= drive_slot(2.35).translate((0,0,8.85))
+    add("Mount-"+str(i), "sea", ("aqua", put(bolt.translate((x,0,0)),P,0,HEAD)))
+axle = cyl(3.4,-13.75,-11.65) + cyl(2.57,-11.7,7.75) + cyl(1.5,7.6,8.1)
+axle += thread(1.97, JAW_PITCH, 3.53).translate((0,0,7.75))
+axle -= drive_slot(2.05).translate((0,0,-13.75))
+axle = put(axle.rotate((-90,0,0)), JX, 0, 0, JZ)
+add("Hinge", "sea", ("navy", put(axle, P, 0, HEAD, 18.1)), rotation=(90, HEAD, 0))
+
 # Rounded top, flat foot with small lead-in on the cam end.
-from crank import turn
 
 rod = turn([(0, 3.65), (1.45, 3.65), (2.25, 4.45), (2.25, 22.25), (0, 22.25)]) + ball(
     0, 0, 22.25, 2.25
@@ -447,18 +469,8 @@ teeth = sumall(
     ]
 )
 masters["Shark"] = put(head, P, 0, HEAD, 18.1)
-head, marks = paint(
-    head,
-    [
-        ("ivory", glint + teeth),
-        (
-            "aqua",
-            pair(ball(41, 11.6, 10.7, 3.7))
-            - ball(41, 13, 11, 2.85)
-            - ball(41, -13, 11, 2.85),
-        ),
-    ],
-)
+iris = pair(ball(41, 11.6, 10.7, 3.7)) - pair(ball(41, 13, 11, 2.85))
+head, marks = paint(head, [("ivory", glint + teeth + iris)])
 creature("Shark", "bite", [("navy", head)] + marks, P, 0, HEAD)
 # The shoulder rocks on a deck stud. A lower tongue carries the second hinge.
 trunk = flat(
@@ -477,7 +489,7 @@ trunk += cyl(8.4, 0, 16.2)
 trunk -= cyl(7.72, 4.6, 30, -L)
 trunk = trunk.trim_by_plane((1, 0, 0), -L)
 trunk += cyl(6.85, 0, 4.6, -L)
-trunk -= cyl(4.22, -1, 30) + cyl(2.87, -1, 7, -L)
+trunk -= cyl(4.22, -1, 30) + thread(3.31, ELBOW_PITCH, 4.6, .27).translate((-L,0,0))
 masters["Body"] = put(trunk, 0, 0, 0, 18.1)
 trunk, trim = paint(trunk, [("ivory", box(-40, 20, -20, 20, -1, 2.8))])
 creature("Body", "body", [("navy", trunk)] + trim)
@@ -506,26 +518,51 @@ tail += fin(
 )
 tail = tail ^ (cyl(6.95, -1, 36) + box(-40, 0, -20, 20, -1, 35))
 tail += cyl(6.55, 0, 11.5)
-tail = socket(tail, -R, 2.7, 7.5) - cyl(3.54, -1, 25)
+# Keep the entry and the conical roof inside the tail, even beside the fin.
+# The shorter thread still engages almost three turns.
+rear_depth = 6.2
+tail += turn([(0,0),(4.6,0),(4.6,6.2),(4.45,6.7),(2.05,9.1),
+              (1.45,9.45),(0,9.55)]).translate((-R,0,0))
+rear_socket = thread(2.87, REAR_PITCH, rear_depth, .25)
+rear_socket += roof(3.16,2.15).translate((0,0,rear_depth))
+tail -= rear_socket.translate((-R,0,0)) + cyl(4.52, -1, 25)
 masters["Tail"] = put(tail, 0, 0, 0, 23.2)
 tail, patch = paint(tail, [("ivory", box(-40, 20, -20, 20, -1, 2.25))])
 creature("Tail", "tail", [("navy", tail)] + patch, z=23.2)
-joint = cyl(2.7, 4.5, 22.7) + cyl(3.2, 22.7, 35.2) + cyl(4.85, 35.2, 37.5)
-for i in range(3):
-    joint += cyl(0.45, 18.6, 22.7, *polar(2.5, 2 * pi * i / 3), 24)
-add("Elbow", "tail", ("navy", joint), flip=True)
-follower = peg(2.7, 23.2, 30.2, -R) + cyl(2.7, 4.55, 23.2, -R)
-add("Follower", "tail", ("navy", follower))
-pivot = peg(3.3, 0, 8.5).mirror([0, 0, 1]).translate((P, 0, 18.1))
-pivot += cyl(3.91, 18.1, 34.85, P) + cyl(6, 34.85, 37.25, P)
+# The smooth 8.36 mm journal seats on the body tongue at z=22.7.
+# Its 12.5 mm length leaves 1 mm of travel for the 11.5 mm tail hub.
+joint = cyl(2.7, 4.5, 18.2) + thread(3.31, ELBOW_PITCH, 4.6).translate((0, 0, 18.1))
+joint += cyl(4.18, 22.7, 35.2) + cyl(5.55, 35.2, 37.5)
+joint -= drive_slot(3.75).rotate((180, 0, 0)).translate((0, 0, 37.5))
+add("Elbow", "body", ("navy", joint.translate((-L, 0, 0))), flip=True)
+follower = cyl(2.7,4.55,22.35) + M.cylinder(.85,2.7,3.5,96).translate((0,0,22.35))
+follower += thread(2.87, REAR_PITCH, rear_depth - .4).translate((0,0,23.2))
+follower -= drive_slot(1.56).translate((0,0,4.55))
+add("Follower", "tail", ("navy", follower.translate((-R,0,0))))
+pivot = thread(2.9, SHOULDER_PITCH, 9.55).translate((0,0,8.55))
+pivot = pivot.trim_by_plane((0,0,1),9.6)
+pivot += cyl(3.91,18.1,34.85) + cyl(6,34.85,37.25)
+pivot -= drive_slot(3.45).rotate((180,0,0)).translate((0,0,37.25))
+pivot = pivot.translate((P,0,0))
 add("Shoulder", "sea", ("navy", pivot), flip=True)
-# Small reef fish on paired locating pegs. Belly faces the bed.
+
+# The screw follows the track. A broad tab sets the heading without carrying
+# the pull-out load. The conical seat is accessible from below.
+guide_screw = turn([(0,4.45),(2.7,4.45),(2.7,8.7),(3.22,9.5),(3.22,9.85),
+                    (2.25,10.82),(2.25,19.55),(2.01,19.85),(0,19.85)])
+guide_screw += thread(2.45, GUIDE_PITCH, 5.85).translate((0,0,19.85))
+guide_screw -= drive_slot(1.56).translate((0,0,4.45))
+# Separate the key from the bore with a printable strip in both parts.
+keyhole = box(-1.86,1.86,4.06,6.08,18.35,20.9)
+belly = thread(2.45, GUIDE_PITCH, 6.25, .25) + roof(2.72,2.58).translate((0,0,6.25))
+belly = belly.translate((0,0,19.85)) + keyhole
+
 fish = flat(
     loft(
         [
             (-15, 0, 4, 1.1, 6),
             (-12, 0, 4, 1.8, 4.8),
-            (-8, 0, 4, 2.4, 3.3),
+            (-8, 0, 3.60, 2.4, 3.87),
             (-4, 0, 4.6, 4.8, 6.6),
             (2, 0, 5, 6.6, 7.4),
             (8, 0, 4.4, 5.3, 5.9),
@@ -536,8 +573,6 @@ fish = flat(
 )
 fish += fin([(10, -6, 5, 1.6), (13, -4, 3, 1.3), (15, -5, -3, 0.6)])
 fish += pair(ball(7.4, 4.8, 6.8, 1.85))
-for x in (-3, 5):
-    fish = socket(fish, x, 1.65, 4.8)
 dot = pair(ball(8, 6.2, 7.7, 0.62))
 fish += dot
 stripes = sumall(
@@ -546,9 +581,7 @@ stripes = sumall(
         for x, w, k in [(-10.7, 1.6, 6), (-4.5, 2.5, 7), (4, 2.35, -9)]
     ]
 )
-orange, bands = paint(
-    fish, [("ivory", dot + stripes), ("navy", pair(ball(7.4, 4.8, 6.8, 2.05)))]
-)
+
 # Radial runners are captive between the deck rebates and the base.
 for i, (deg, off) in enumerate(SCHOOL):
     group = "fish" + str(i + 1)
@@ -556,21 +589,16 @@ for i, (deg, off) in enumerate(SCHOOL):
     guide = box(P - 9.4, P + 9.4, -5.85, 5.85, 8, 19)
     pocket = box(P - 9.65, P + 9.65, -7.85, 7.85, 8, 11.35)
     deck -= (guide + pocket).rotate((0, 0, deg))
-    shoe = box(-4.15, 4.15, -7.45, 7.45, 8.6, 10.95) + box(
-        -4.15, 4.15, -5.5, 5.5, 10.95, 18.45
+    shoe = box(-4.99, 4.99, -7.45, 7.45, 8.6, 10.95) + box(
+        -4.35, 4.35, -5.5, 5.5, 10.95, 18.45
     )
-    for k in (-3, 5):
-        shoe += peg(1.65, 18.45, 24.25, off, k - 0.95, extra=0.20)
-    shoe -= cyl(2.86, 8, 15.75)
-    add("Runner-" + n, group, ("aqua", shoe))
-    pin = cyl(2.7, 4.45, 8.6) + peg(2.7, 8.6, 15.3)
-    add("Guide-" + n, group, ("navy", pin))
-    # A thin wake travels with each fish and conceals the slot at either stop.
+    shoe += box(-1.6,1.6,4.32,5.82,18.45,20.6)
+    shoe -= turn([(0,8),(3.47,8),(3.47,9.6),(2.86,10.21),(2.86,19),(0,19)])
+    add("Runner-"+n, group, ("aqua", shoe))
+    add("Guide-"+n, group, ("navy", guide_screw))
     wake = slab(
         C.square((25.2, 10.4), True).offset(2.4, circular_segments=48), 18.45, 19.85
-    )
-    for k in (-3, 5):
-        wake -= cyl(2.04, 18, 21, off, k - 0.95)
+    ) - cyl(2.8,18,21) - keyhole
     name = "Wake-" + n
     masters[name] = wake
     curls = C()
@@ -582,7 +610,16 @@ for i, (deg, off) in enumerate(SCHOOL):
     wake, whitecaps = paint(wake, [("ivory", slab(curls, 19.25, 20))])
     add(name, group, ("aqua", wake), *whitecaps)
     name = "Minnow-" + n
-    masters[name] = put(fish, off, -0.95, 90, 19.85)
+    # Blend a flat landing into the belly without moving the eyes or stripes.
+    pad = turn([(0,0),(4.18,0),(4.18,2.5),(4,3.5),(3.45,5),(0,5)])
+    tab_pad = slab(C.square((3.72,2.02), True).offset(1.4, circular_segments=48),
+                   0,2.15).translate((0,5.07,0))
+    landing = put(pad + tab_pad,-off,.95,0).rotate((0,0,-90))
+    minnow = (fish + landing) - put(belly,-off,.95,0,-19.85).rotate((0,0,-90))
+    orange, bands = paint(minnow, [
+        ("ivory", dot + stripes), ("navy", pair(ball(7.4,4.8,6.8,2.05)))
+    ])
+    masters[name] = put(minnow, off, -0.95, 90, 19.85)
     creature(name, group, [("orange", orange)] + bands, off, -0.95, 90, 19.85)
 
 # Inlaid foam lines and bubble rings keep the deck flat.
@@ -659,35 +696,41 @@ def kelp(x, y, ang, h):
     return put(leaf.rotate((0, -90, 0)), x, y, ang, 3)
 
 
-sand = flat(M.sphere(33, 96).scale((1, 1, 0.36)).translate((0, 0, -1.4)))
-sand = socket(sand, 0, 4.2, 8.6)
+# Rounded edge leading to a flat substrate for the three relief colors.
+sand = turn([(0,0)] + [(21.25+11.5*cos(t),12.6*sin(t)) for t in np.linspace(0,pi/2,33)] + [(0,12.6)])
+# The sand seats on the fixed 12 mm radius hub, 0.7 mm above Water.
+sand_blank = sand
+sand -= thread(6.85, REEF_PITCH, 6.9, .33) + M.cylinder(4.7,7.18,1.1,96).translate((0,0,6.9))
 reef = put(coral(), 0, 10, -12, 3)
 grass = sumall(
     [
         kelp(x, y, a, h)
         for x, y, a, h in [
-            (-21, -2, 160, 22),
+            (-19, -2, 160, 22),
             (-15, -7, 65, 28),
             (-12, -15, 240, 17),
             (17, -6, 25, 28),
-            (22, 0, 90, 18),
-            (13, -13, 160, 22),
+            (19, 0, 90, 18),
+            (15, -12, 160, 23),
         ]
     ]
 )
 star = sumall(
     [
         branch([(0, -18, 7.5, 4.3), (x, y - 18, 6, 1.5)])
-        for x, y in [polar(9, t * 2 * pi / 5 + 0.35) for t in range(5)]
+        for x, y in [polar(8.1, t * 2 * pi / 5 + 0.27) for t in range(5)]
     ]
 )
-ornaments = reef + star
+star = star.translate((0,3,6.24))
+# Trim decorations to the uncut surface so no coral fills the thread.
+ornaments = (reef + star) - sand_blank
+grass = grass - sand_blank - ornaments
 island = sand + ornaments + grass
 masters["Reef"] = put(island, 0, 0, 0, 18.8)
 creature(
     "Reef",
     "fixed",
-    [("ivory", sand), ("orange", ornaments - sand), ("aqua", grass - sand - ornaments)],
+    [("ivory", sand), ("orange", ornaments), ("aqua", grass)],
     0,
     0,
     0,
@@ -714,6 +757,11 @@ add("Fish-sector", "test", ("aqua", sample_fish))
 die = cyl(18, -1, 25, *anchors[2])
 add("Socket-test","test",("navy",base ^ die))
 add("Seat-test","test",("ivory",cover ^ die),flip=True)
+
+# Optional flat driver for the small slots. The short blade prints in XY.
+handle = C.batch_hull([disk(3,0,5),disk(7,0,17)])
+key = slab(handle,0,3.2) + box(-1.3,1.3,-1,5,0,1)
+add("Slot-key", "test", ("aqua",key))
 
 if __name__ == "__main__":
     outputs(parts, Path(sys.argv[1]), masters)
