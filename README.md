@@ -2,13 +2,17 @@
 
 Original parametric designs, printable models and practical build notes.
 
-Each project has its own folder, CAD source and parameters. Generated models,
-sliced projects and local print evidence live in ignored `build/` directories.
+Each project has its own folder, CAD source and parameters. Keep intermediate
+models, slices and local print evidence in ignored `build/` directories. Reef Run
+includes an editable H2D project and a matching set of STLs.
 Use a committed source revision and retain the exact project sent to the printer
 when making a physical prototype.
 
 ## Projects
 
+- [Reef Run](reef-run/README.md) is a hand-cranked shark chase with three
+  swimming fish, a print-in-place grip, an interactive viewer and an illustrated
+  assembly guide. The H2D plates are sliced and awaiting a first print.
 - [Filament drybox](filament-drybox/README.md): a passive spool holder with a
   bearing-supported spindle, removable through-wall crank, filament outlet and
   two removable desiccant boxes.
@@ -18,8 +22,9 @@ when making a physical prototype.
 
 ## Tools
 
-CAD uses Python 3.12 and CadQuery 2.8.0. Install project dependencies in a local
-virtual environment:
+Reef Run has [separate build instructions](reef-run/README.md#rebuild-and-check-the-design).
+The feeder and drybox projects use Python 3.12 and CadQuery 2.8.0. Install their
+dependencies in a local virtual environment.
 
 ```sh
 python3 -m venv .venv
