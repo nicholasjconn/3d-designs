@@ -1,4 +1,4 @@
-# Reef Run · Integrated crank prototype
+# Reef Run mechanical assessment
 
 **For adult prototype evaluation.** No physical retention, fatigue or impact tests have been performed. The production film shows an earlier design. The stepped rim and screws are new and still need a physical fit check.
 
@@ -52,13 +52,13 @@ and four around the outside, with gap fill between them at the sampled
 13 mm layer. The sample is a fit test. It cannot establish vibration
 resistance or the strength of the full guard.
 
-[Inspect the cross-section](viewer/lock.svg) · [Print one joint](print/optional/Guard-fit.3mf)
+[Inspect the cross-section](../viewer/lock.svg) · [Print one joint](../print/optional/Guard-fit.3mf)
 
 ## What the slicer shows
 
 The previous snap crank has two 1.6 × 8 mm springs. Four filament paths run along each spring where it bends sideways for installation. A simplified cantilever calculation estimated roughly 1% surface strain during seating. This does not establish a pull-off force, a fatigue life or a margin against cracking at the roots.
 
-The candidate removes both springs. A continuous disk connects the crank to the small gear. A 17.3 mm flange captures the rotating grip. The assembly fits through the larger dial opening down to the gear teeth, which the guard overlaps. The grip with a nominal 0.45 mm radial bearing gap spun freely on the first H2D print. Pull-off strength and wear remain untested.
+The integrated crank removes both springs. A continuous disk connects the crank to the small gear. A 17.3 mm flange captures the rotating grip. The assembly fits through the larger dial opening down to the gear teeth, which the guard overlaps. The grip with a nominal 0.45 mm radial bearing gap spun freely on the first H2D print. Pull-off strength and wear remain untested.
 
 The turquoise axle continues into the broad grip collar. Orange starts
 18.6 mm above the print bed. Inspect the color boundary for splitting and
