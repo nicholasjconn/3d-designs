@@ -41,10 +41,3 @@ predicts a smooth return at 0.50 N·mm of hinge resistance through 120 crank
 rpm. At 0.80 N·mm the head-only model lags by 0.94 mm at 120 rpm. These are sensitivity tests
 on a level base with no rebound. Real friction and wear need physical testing.
 Update the mass properties if changing the head or slicing settings.
-
-
-## Film
-
-Only the MP4 uses Git LFS. If a clone contains a pointer, install Git LFS and run
-`git lfs pull --include="reef-run/Reef-Run.mp4"` from the repository root.
-The offline viewer and assembly guide run without the film.

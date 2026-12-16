@@ -24,7 +24,7 @@ To explore the model offline, download the repository using **Code → Download 
 
 - Choose **Cams** to see the tracks, or **Shark close-up** to follow the bite. Pause and scrub through a lap, then scroll down to inspect each plate.
 - Open `assembly.html` for the step-by-step guide. Use the arrow keys to move between steps.
-- The [24-second film](Reef-Run.mp4) shows an earlier crank and guard. The animation above and both guides show the current build. If the video in your download is a small text file, download the MP4 directly from GitHub.
+- The [24-second film](Reef-Run.mp4) shows an earlier crank and guard. The animation above and both guides show the current build.
 
 ## Before you turn the crank
 

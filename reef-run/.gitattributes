@@ -1,3 +1,2 @@
-/Reef-Run.mp4 filter=lfs diff=lfs merge=lfs -text
 /viewer/three.js linguist-vendored
 /viewer/scene.js linguist-generated
