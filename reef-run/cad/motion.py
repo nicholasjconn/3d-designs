@@ -51,22 +51,24 @@ def rise(t):
     return 4.55 * max(0, cos(3 * (t - radians(254)))) ** 2
 
 
+FOOT, PAD = 2.25, 1.0
+# Sample the dome where it can touch the cam. The steepest slope is
+# 3 * 4.55 / camr, so contact stays within 0.41 mm of the axis.
+CONTACT = [(asin(x / camr), sqrt(FOOT**2 - x**2) - FOOT)
+           for x in (i / 100 for i in range(-65, 66))]
+
+
 def lift(t):
-    # The flat foot touches the high side of the cam, including at the crest.
-    half = asin(1.45 / camr)
-    if abs(remainder(t - radians(254), 2 * pi / 3)) <= half:
-        return 4.55
-    return max(rise(t - half), rise(t + half))
+    return max(rise(t + offset) + height for offset, height in CONTACT)
 
 
 def bite(t):
-    # Lower surface of skull sits 5.4 mm below the hinge.
-    # Circular follower tip bears against that tilted plane.
-    r = 2.25
+    # The near edge of the flat pad touches the tilted skull first.
+    height = lift(t)
     a, b = 0, 0.24
     for _ in range(30):
         m = (a + b) / 2
-        if (TX - JX) * sin(m) + (5.4 + r - lift(t)) * cos(m) > 5.4 + r:
+        if (TX - JX - PAD) * sin(m) + (5.4 - height) * cos(m) > 5.4:
             b = m
         else:
             a = m

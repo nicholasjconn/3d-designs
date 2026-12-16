@@ -1,6 +1,10 @@
 // H2D project placements in mm, then XYZ rotations in degrees. Filament estimates from the matching Studio slice.
-const plates = [{"number":1,"label":"Shark and base","seconds":23391.02,"grams":268.0219,"tower":[242.52,236.53,279.98,273.07],
-  "materials":[["#122f50",260.58,0],["#fff5dc",7.07,1],["#d0c8b4",0.38,1]],
+const plates = [{"number":1,
+  "label":"Shark and base",
+  "seconds":23385.15,
+  "grams":268.0218,
+  "tower":[242.52,236.53,279.98,273.07],
+  "materials":[["#122f50",260.58,0],["#ffffff",7.07,1],["#d0c8b4",0.38,1]],
   "parts":{"Lagoon":[135.0,110.86,0.0,0,0,90],
   "Jaw":[207.32979,18.98713,-18.1,0,0,0],
   "Shark":[211.51269,73.51542,-24.5,0,0,0],
@@ -12,9 +16,14 @@ const plates = [{"number":1,"label":"Shark and base","seconds":23391.02,"grams":
   "Guide-1":[220.0,301.0,-4.45,0,0,0],
   "Guide-2":[240.0,301.0,-4.45,0,0,0],
   "Guide-3":[260.0,301.0,-4.45,0,0,0],
-  "Follower":[238.0,257.0,-4.55,0,0,0]}},
-{"number":2,"label":"Water and crank","seconds":16638.98,"grams":159.9917,"tower":[241.61,235.62,280.89,273.98],
-  "materials":[["#26bfca",149.89,0],["#fff5dc",3.47,1],["#ff773c",5.72,1],["#d0c8b4",0.91,1]],
+  "Follower":[238.0,257.0,-4.55,0,0,0]},
+  "file":"01-Shark-and-Base.3mf"},
+{"number":2,
+  "label":"Water and crank",
+  "seconds":16659.82,
+  "grams":160.1582,
+  "tower":[241.61,235.62,280.89,273.98],
+  "materials":[["#26bfca",149.89,0],["#ffffff",3.53,1],["#ff773c",5.83,1],["#d0c8b4",0.91,1]],
   "parts":{"Water":[137.0,118.0,-8.6,0,0,0],
   "Crank":[109.0,270.0,-8.6,0,0,0],
   "Runner-1":[268.00001,54.0,-8.6,0,0,0],
@@ -24,23 +33,41 @@ const plates = [{"number":1,"label":"Shark and base","seconds":23391.02,"grams":
   "Wake-2":[206.0,270.99999,-18.45,0,0,0],
   "Wake-3":[206.0,296.99999,-18.45,0,0,0],
   "Mount-1":[206.7424,125.39334,-8.85,0,0,0],
-  "Mount-2":[210.06899,135.74298,-8.85,0,0,0]}},
-{"number":3,"label":"Guard, school and lifter","seconds":15332.82,"grams":103.0807,"tower":[241.62,235.63,284.93,278.47],
-  "materials":[["#fff5dc",78.43,0],["#122f50",4.83,1],["#26bfca",1.6,1],["#ff773c",17.86,1],["#d0c8b4",0.36,1]],
+  "Mount-2":[210.06899,135.74298,-8.85,0,0,0]},
+  "file":"02-Water-and-Crank.3mf"},
+{"number":3,
+  "label":"Guard and starfish screws",
+  "seconds":9296.75,
+  "grams":78.5064,
+  "tower":[242.99,237.0,272.56,266.34],
+  "materials":[["#e8dbb7",75.13,0],["#26bfca",1.44,1],["#ff773c",1.94,1]],
   "parts":{"Guard":[135.0,110.86,17.3,180,0,90],
-  "Minnow-1":[268.09999,125.45,-19.85,0,0,0],
-  "Minnow-2":[271.89999,159.45,-19.85,0,0,0],
-  "Minnow-3":[268.09999,193.45,-19.85,0,0,0],
   "Lock-1":[390.99999,92.77417,24.5,180,0,0],
   "Lock-2":[247.99999,154.77417,24.5,180,0,0],
   "Lock-3":[125.99998,147.77417,24.5,180,0,0],
   "Lock-4":[390.99999,66.77417,24.5,180,0,0],
   "Lock-5":[247.99999,68.77418,24.5,180,0,0],
-  "Lock-6":[125.99998,139.77418,24.5,180,0,0],
-  "Lifter":[203.69505,22.75774,-3.65,0,0,0]}},
-{"number":4,"label":"Reef","seconds":5111.3,"grams":30.9268,"tower":[240.69,234.71,274.83,268.62],
-  "materials":[["#ff773c",6.43,0],["#fff5dc",19.17,1],["#26bfca",5.32,1]],
-  "parts":{"Reef":[185.0,190.0,-18.8,0,0,0]}}]
+  "Lock-6":[125.99998,139.77418,24.5,180,0,0]},
+  "file":"03-Guard-and-Screws.3mf"},
+{"number":4,
+  "label":"Center island",
+  "seconds":5117.76,
+  "grams":31.8459,
+  "tower":[240.69,234.71,274.83,268.62],
+  "materials":[["#ff773c",6.43,0],["#e8dbb7",20.08,1],["#26bfca",5.33,1]],
+  "parts":{"Reef":[185.0,190.0,-18.8,0,0,0]},
+  "file":"04-Center-Island.3mf"},
+{"number":5,
+  "label":"Fish and mouth lifter",
+  "parts":{"Minnow-1":[172.09999,125.45,-19.85,0,0,0],
+  "Minnow-2":[175.89999,159.45,-19.85,0,0,0],
+  "Minnow-3":[172.09999,193.45,-19.85,0,0,0],
+  "Lifter":[137.69505,202.24226,24.5,180,0,0]},
+  "seconds":6051.0,
+  "grams":25.6703,
+  "tower":[241.62,235.6,273.93,267.69],
+  "materials":[["#ff773c",7.17,0],["#122f50",3.76,1],["#ffffff",14.74,1]],
+  "file":"05-Fish-and-Lifter.3mf"}]
 
 // OrbitControls also supports Shift-drag, right drag and two-finger pan.
 function dragControls(camera,canvas,toolbar){
@@ -67,7 +94,7 @@ function dragControls(camera,canvas,toolbar){
 
 function plateViews(objects){
   const {T}=REEF
-  const colors={'#122f50':'Dark Blue Matte','#fff5dc':'Jade White Basic',
+  const colors={'#122f50':'Dark Blue Matte','#ffffff':'Jade White Basic','#e8dbb7':'Desert Tan Matte',
                 '#26bfca':'Turquoise Basic','#ff773c':'Mandarin Orange Matte',
                 '#d0c8b4':'Support for PLA/PETG'}
   const duration=seconds=>{
@@ -91,7 +118,8 @@ function plateViews(objects){
       '<div class="tools"><div class="drag"></div><button class="home">Reset</button>'+
       '<button class="expand">Expand</button></div></div>'+
       '<div class="estimate">'+duration(plate.seconds)+'<span>'+grams(plate.grams)+'</span></div>'+
-      '<table><thead><tr><th>Material</th><th>Feed</th><th>Weight</th></tr></thead><tbody>'+rows+'</tbody></table>'
+      '<table><thead><tr><th>Material</th><th>Feed</th><th>Weight</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<a class="file" href="print/'+plate.file+'" download>Download plate '+plate.number+' · 3MF</a>'
     grid.append(card)
     const inspect=card.querySelector('.inspect'),surface=card.querySelector('.surface')
     const renderer=new T.WebGLRenderer({alpha:true,antialias:true})

@@ -4,7 +4,17 @@ const deck=['Water','Jaw','Mount-1','Mount-2']
 const aft=['Body','Tail','Follower','Elbow']
 const mounted=[...deck,...aft,'Shoulder']
 const fish=i=>['Runner-'+i,'Guide-'+i,'Wake-'+i,'Minnow-'+i]
-const loaded=[...mounted,...fish(1),...fish(2),...fish(3)]
+const firstFish=[...mounted,...fish(1)]
+const loaded=[...firstFish,...fish(2),...fish(3)]
+function separateFish(...ids){
+ const move={},arrows=[]
+ for(const i of ids){
+   const [runner,guide,wake,minnow]=fish(i)
+   Object.assign(move,{[runner]:-25,[guide]:-53,[wake]:16,[minnow]:31})
+   arrows.push([minnow,0,0,49,39],[wake,0,0,32,20],[runner,0,0,-4,7],[guide,0,0,-27,-18])
+ }
+ return {move,arrows}
+}
 const locks=Array.from({length:6},(_,i)=>'Lock-'+(i+1))
 const nested=['Lagoon',...loaded,'Crank','Guard']
 const seated=[...nested,...locks]
@@ -17,7 +27,7 @@ const cover={show:whole,angle:248,dir:[-105,41]}
 const steps=[
  {section:'Head',title:'Position the lower jaw',take:['Water','Jaw'],show:['Water','Jaw'],move:{Jaw:28},dir:[24,26],
  focus:[60,26,38,135],arrows:[['Jaw',61.26,17.61,46.1,18.1],['Jaw',57.93,33.26,46.1,18.1]],
- do:'Set Water foam side up. Find the pair of holes between the round shoulder socket and the three long fish slots. Place the lower jaw with the ivory lip toward the fish.',
+ do:'Set Water foam side up. Find the pair of holes between the round shoulder socket and the three long fish slots. Place the lower jaw with the white lip toward the fish.',
  check:'Align both screw holes. Look through the small hole near the lip. It must go all the way through Water.'},
  {section:'Head',title:'Fasten from below',take:['Mount-1','Mount-2'],show:deck,move:lift(['Mount-1','Mount-2'],-26),dir:[-18,-39],
  focus:[60,25,4,106],arrows:[['Jaw',61.26,17.61,-5,10],['Jaw',57.93,33.26,-5,10]],
@@ -35,7 +45,7 @@ const steps=[
  arrows:[['Elbow',-22,0,49.5,34.7]],
  do:'Pass the longest slotted screw (Elbow) down through the tail. Turn clockwise into the body tongue. Stop as soon as the wide shaft rests on the tongue.',
  check:'Both tips point down. The tail should swing freely with about 1 mm of up-and-down play. Do not tighten to remove that play.'},
- {section:'Water wheel',title:'Thread both slots',take:[],show:[...deck,...aft],move:lift(aft,40),dir:[-10,25],
+ {section:'Water wheel',title:'Thread both slots',hint:'Use the wheel with its lower jaw from step 2 and the tail assembly from step 5.',take:[],show:[...deck,...aft],move:lift(aft,40),dir:[-10,25],
  focus:[61,-21,40,123],arrows:[['Elbow',-22,0,44.5,18.1],['Follower',-18,0,44.55,18.1]],
  do:'Hold Water with the foam marks up and space below. Guide the tip of Elbow into the curved slot nearest the round shoulder hole. The rear follower goes in the farther slot.',
  check:'Both pins pass through. The large hole at the front of Body sits above the round socket.'},
@@ -43,31 +53,21 @@ const steps=[
  focus:[62,-15,46,121],arrows:[['Shoulder',65,0,53.6,34.3]],
  do:'Pass the screw with the widest slotted cap (Shoulder) through Body. Turn it into Water until its wide shaft seats on the deck. Stop there.',
  check:'The cap should clear Body by about half a millimeter. Check both joints swivel freely with the pins hanging clear.'},
- {section:'School',title:'Start from below',take:['Runner-1'],show:[...mounted,'Runner-1'],move:{'Runner-1':-29},dir:[79,-26],
- focus:[18,63,0,90],arrows:[['Runner-1',0,0,-9,8.6]],
- do:'Find the rectangular slot closest to the nose of the jaw. Push a runner up from below. Point its small tab along the path of the fish, counterclockwise when seen from above.',
- check:'The wide flange sits in the underside pocket and slides toward the center and back. Hold the runner up.'},
- {section:'School',title:'Lay on the wake',take:['Wake-1'],show:[...mounted,'Runner-1','Wake-1'],move:{'Wake-1':22},dir:[82,40],
- focus:[18,63,28,72],arrows:[['Wake-1',0,0,40.45,20.6]],
- do:'Lower the wake over the tab, ripples up. The long axis runs across the slot, tangent to the wheel.',
- check:'The tab projects just above the wake. The round holes line up and the wake lies flat.'},
- {section:'School',title:'Line up the fish',take:['Minnow-1'],show:[...mounted,'Runner-1','Wake-1','Minnow-1'],move:{'Minnow-1':26},dir:[65,28],
- focus:[18,63,37,86],arrows:[['Minnow-1',0,0,45.85,20.6]],
- do:'Choose the first fish from plate 3. Point its nose counterclockwise, away from the shark. Set the belly pocket over the tab. Hold the fish and runner together.',
- check:'The fish should face along the wake and rest flat. The tab sets its direction.'},
- {section:'School',title:'Screw through the runner',take:['Guide-1'],show:[...mounted,...fish(1)],move:{'Guide-1':-29},dir:[82,-25],
- focus:[18,63,3,92],arrows:[['Guide-1',0,0,-4,9]],
- do:'From below, pass the dark guide screw through the runner and wake. Hold the fish flat and turn clockwise into the belly until the collar seats.',
- check:'About 4 mm of guide projects below the runner. The fish should slide the full length of its slot without twisting.'},
- {section:'School',title:'Finish the school',take:['Runner-2','Runner-3','Wake-2','Wake-3','Minnow-2','Minnow-3','Guide-2','Guide-3'],show:loaded,dir:[104,36],
- move:{'Runner-2':-20,'Runner-3':-20,'Guide-2':-44,'Guide-3':-44,'Wake-2':18,'Minnow-2':46,'Wake-3':18,'Minnow-3':46},
- focus:[-16,57,22,186],arrows:[['Minnow-2',0,0,61,38],['Minnow-3',0,0,61,38],['Guide-2',0,0,-17,6],['Guide-3',0,0,-17,6]],
- do:'Repeat steps 8–11 at the next two slots counterclockwise. Use the middle fish in the middle slot. The runners, guides and wakes are interchangeable.',
- check:'The middle fish sits closer to the center on its wake. Both outer fish sit toward the rim. Slide each runner through its full travel.'},
+ {section:'School',title:'Mount the first minnow',take:['Runner-1','Wake-1','Minnow-1','Guide-1'],show:firstFish,
+ fade:mounted,...separateFish(1),dir:[95,15],focus:[18,63,10,166],
+ labels:[['Minnow',58,14],['Wake',35,-15],['Water wheel',13,14],['Runner',-11,-11],['Guide screw',-38,5]],
+ inset:{title:'Tighten from below',dir:[78,-57],focus:[18,63,7,36],tighten:'Guide-1'},
+ do:'Push the runner up through the slot nearest the shark. Seen from above, the tab points counterclockwise. Fit the wake over the tab, ripples up. Seat the fish with its nose pointing the same way.',
+ check:'Hold the fish flat. Pass the screw through the runner and wake. Turn clockwise until the collar seats. About 4 mm should stick out. Slide the fish from end to end.'},
+ {section:'School',title:'Finish the school',repeat:'×2',take:['Runner-2','Runner-3','Wake-2','Wake-3','Minnow-2','Minnow-3','Guide-2','Guide-3'],show:loaded,dir:[104,17],fade:firstFish,
+ inset:{title:'Check from above',school:true,dir:[104,89.99],focus:[-15,58,19,106]},
+ ...separateFish(2,3),focus:[-16,57,10,175],
+ do:'Repeat step 8 in the next two slots, going counterclockwise. Use the middle fish from the print plate in the middle slot. All three noses point away from the shark.',
+ check:'The middle fish sits toward the center of the wheel on its wake. The other two sit toward the rim. All three should slide freely without twisting.'},
  {section:'Base',title:'Find the five seats',take:['Lagoon'],show:['Lagoon'],dir:[-90,89.99],world:true,marks:true,
  do:'Lay Lagoon flat with the smaller gear pocket on your right. All five hanging pins ride in the same wavy groove. The smooth raised track just outside it is for the mouth.',
  check:'Aim the shoulder (S) 45° above the line to the small post. E and F mark the elbow and rear pin. Numbers mark the three fish pins.'},
- {section:'Base',title:'Lower the wheel',take:[],show:['Lagoon',...loaded],move:lift(loaded,101),dir:[-82,27],world:true,
+ {section:'Base',title:'Lower the wheel',hint:'Use the loaded wheel from step 9 and the base from step 10.',take:[],show:['Lagoon',...loaded],move:lift(loaded,101),dir:[-82,27],world:true,
  arrows:[['Lagoon',0,0,109,27],['Lagoon',-80,0,109,15],['Lagoon',80,0,109,15]],
  do:'Keep the shoulder at 45°. Center Water on the large post. Lower it level, shifting the fish and swinging the tail gently until all five pins enter the groove.',
  check:'The wheel rests evenly on its rails. If it rocks, lift it straight up and realign the pins. Do not press it flat.'},
@@ -85,11 +85,11 @@ const steps=[
  check:'Tighten opposite pairs with fingertips until the heads just touch. If a screw binds, back it out and start again. No tools.'},
  {section:'Mouth',title:'Drop in the lifter',take:['Lifter'],show:[...seated,'Lifter'],move:{Lifter:36},dir:[-8,35],
  focus:[62,35,37,93],arrows:[['Lifter',61.3,46.2,39.65,23.4]],
- do:'Find the round opening near the ivory lip. Insert the ivory lifter flat end first through the jaw and wheel. Leave its rounded end up.',
- check:'The lifter drops freely to the cam. The tip should sit just above the lower jaw.'},
+ do:'Remove the brim from the small flat end. Drop the rounded end through the hole near the lip. The dome rides on the ramp. The small flat end faces up.',
+ check:'The lifter should slide freely. Keep the base level. The rod can fall out if you turn the base over.'},
  {section:'Mouth',title:'Nest the upper head',take:['Shark'],show:[...seated,'Lifter','Shark'],move:{Shark:28},dir:[24,23],
  focus:[60,29,47,113],arrows:[['Jaw',62,18,55,32]],
- do:'Keep the wheel at its assembly angle. Lower the upper head between the two cheeks. Point the teeth toward the ivory lip and let the head rest on the lifter.',
+ do:'Keep the wheel at its assembly angle. Lower the upper head between the two cheeks. Point the teeth toward the white lip and let the head rest on the lifter.',
  check:'Look through the outer cheek. All three holes should line up. Keep the head steady.'},
  {section:'Mouth',title:'Secure the hinge',take:['Hinge'],show:filled,move:{Hinge:[36.19,7.69,0]},dir:[64,28],
  focus:[72,23,32,114],arrows:[['Jaw',92.1,24.8,29.9,73.3,20.8,29.9]],
@@ -99,8 +99,8 @@ const steps=[
  arrows:[['Lagoon',0,0,99.8,26.8]],
  do:'Hold the sand rim and turn the island clockwise onto the center post. Stop at first contact. Keep fingers off the coral and leaves.',
  check:'Turn the crank clockwise twice. The reef stays still while the shark completes one lap, bites three times and wiggles six times.'},
- {section:'Service',title:'Remove the guard',take:[],show:whole.filter(n=>!locks.includes(n)),move:{Guard:113},world:true,dir:[-85,27],service:true,
+ {section:'Service',title:'Remove the guard',hint:'Adult removal only. Stop turning before loosening screws. Leave the shark, fish and reef installed.',take:[],show:whole.filter(n=>!locks.includes(n)),move:{Guard:113},world:true,dir:[-85,27],service:true,
  arrows:[['Lagoon',-98,0,17,125],['Lagoon',56,-91,17,125],['Lagoon',191,0,17,125]],
  do:'Stop anywhere in the lap. Keep the base level. Turn all six starfish screws counterclockwise until free and set them aside.',
- check:'Lift straight up, keeping both ends level. Leave the gears still. To refit, lower the guard over the shark and crank and repeat step 17.'}
+ check:'Lift straight up, keeping both ends level. Leave the gears still. To refit, lower the guard over the shark and crank and repeat step 14.'}
 ]

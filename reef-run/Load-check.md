@@ -34,7 +34,7 @@ cannot predict pull strength. The screws still have layer boundaries normal
 to their axes. Threads can strip and the head-to-shank joint can separate
 if over-tightened.
 
-The orange starfish pattern is flush with the ivory screw head. The five rounded
+The orange starfish pattern is flush with the sand-colored screw head. The five rounded
 lobes leave at least 10.9 mm from the screw axis to the outside of the head.
 The thread, bore and seating height are unchanged.
 
@@ -52,19 +52,19 @@ and four around the outside, with gap fill between them at the sampled
 13 mm layer. The sample is a fit test. It cannot establish vibration
 resistance or the strength of the full guard.
 
-[Inspect the cross-section](viewer/lock.svg) · [Print one joint](print/Guard-fit.3mf)
+[Inspect the cross-section](viewer/lock.svg) · [Print one joint](print/optional/Guard-fit.3mf)
 
 ## What the slicer shows
 
 The previous snap crank has two 1.6 × 8 mm springs. Four filament paths run along each spring where it bends sideways for installation. A simplified cantilever calculation estimated roughly 1% surface strain during seating. This does not establish a pull-off force, a fatigue life or a margin against cracking at the roots.
 
-The candidate removes both springs. A continuous disk connects the crank to the small gear. A 17.3 mm flange captures the rotating grip. The assembly fits through the larger dial opening down to the gear teeth, which the guard overlaps. The 0.45 mm radial bearing gap still requires a check on a real print.
+The candidate removes both springs. A continuous disk connects the crank to the small gear. A 17.3 mm flange captures the rotating grip. The assembly fits through the larger dial opening down to the gear teeth, which the guard overlaps. The grip with a nominal 0.45 mm radial bearing gap spun freely on the first H2D print. Pull-off strength and wear remain untested.
 
 The turquoise axle continues into the broad grip collar. Orange starts
 18.6 mm above the print bed. Inspect the color boundary for splitting and
 check free rotation before mounting the crank.
 
-The H2D project uses four wall loops throughout. On a prior slice of the unchanged crank through the 11.6 mm grip spindle, the wall path centers lie at radii of 4.38, 4.79, 5.20 and 5.59 mm. On the previous 9 mm spindle, the two radii were 3.90 and 4.29 mm.
+The five build plates use four wall loops. The separate replacement pins and jaw use two. On a prior slice of the unchanged crank through the 11.6 mm grip spindle, the wall path centers lie at radii of 4.38, 4.79, 5.20 and 5.59 mm. On the previous 9 mm spindle, the two radii were 3.90 and 4.29 mm.
 
 ## Illustrative load comparison
 

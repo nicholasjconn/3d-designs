@@ -50,12 +50,39 @@ async function illustrator(){
    ctx.strokeStyle='white';ctx.lineWidth=r*.34;ctx.lineJoin='round';ctx.stroke()
    ctx.fillStyle='#ed4422';ctx.fill();ctx.restore()
  }
- function labels(){
-   const w=canvas.width
+ function partLabels(items,w,width){
+   ctx.font='bold '+w*.032+'px Arial'
+   ctx.fillStyle='#112f4d';ctx.textBaseline='middle'
+   for(const [name,z,offset] of items){
+     const [x,y]=point('Runner-1',0,0,z),side=Math.sign(offset)
+     const end=x+side*w*.215
+     ctx.textAlign=side>0?'left':'right'
+     ctx.beginPath();ctx.moveTo(x+offset*w/width,y);ctx.lineTo(end,y)
+     ctx.lineWidth=w*.0028;ctx.strokeStyle='#254a61';ctx.stroke()
+     ctx.fillText(name,end+side*w*.016,y)
+   }
+ }
+ function clockwise(name,w){
+   const [x,y]=point(name,0,0,4.45),r=w*.135
+   ctx.save();ctx.translate(x,y)
+   const t=w*.014
+   ctx.beginPath();ctx.arc(0,0,r+t,-Math.PI,0)
+   ctx.lineTo(r+2.6*t,0);ctx.lineTo(r,3.6*t);ctx.lineTo(r-2.6*t,0)
+   ctx.arc(0,0,r-t,0,-Math.PI,true);ctx.closePath()
+   ctx.lineWidth=w*.009;ctx.strokeStyle='white';ctx.stroke()
+   ctx.fillStyle='#ed4422';ctx.fill()
+   ctx.restore()
+ }
+ function labels(school){
+   const w=canvas.width*(school?1.45:1)
    function dot([x,y],color,label){
      ctx.beginPath();ctx.arc(x,y,.021*w,0,2*Math.PI);ctx.fillStyle=color;ctx.fill()
      ctx.lineWidth=w*.004;ctx.strokeStyle='white';ctx.stroke()
      ctx.fillStyle='#062338';ctx.textAlign='center';ctx.font='bold '+w*.024+'px Arial';ctx.fillText(label,x,y+w*.008)
+   }
+   if(school){
+     for(let i=1;i<=3;i++)dot(point('Wake-'+i,-20,0,20),i===2?'#ffab70':'#ffffff',i)
+     return
    }
    const start=point('Lagoon',0,0,18),p=point('Shoulder',65,0,18)
    ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...start);ctx.lineTo(...point('Lagoon',110,0,18))
@@ -85,9 +112,18 @@ async function illustrator(){
    cam.updateProjectionMatrix()
    key.position.set(-.56,.93,1.33).applyQuaternion(cam.quaternion)
    fill.position.set(.88,.32,-.6).applyQuaternion(cam.quaternion)
+   ctx.clearRect(0,0,w,h)
+   if(s.fade&&amount===1){
+     for(const o of objects)o.visible=s.fade.includes(o.name)
+     renderer.render(scene,cam)
+     ctx.globalAlpha=.29;ctx.drawImage(renderer.domElement,0,0);ctx.globalAlpha=1
+     for(const o of objects)o.visible=s.show.includes(o.name)&&!s.fade.includes(o.name)
+   }
    renderer.render(scene,cam)
-   ctx.clearRect(0,0,w,h);ctx.drawImage(renderer.domElement,0,0)
-   if(s.marks)labels()
+   ctx.drawImage(renderer.domElement,0,0)
+   if(s.marks||s.school)labels(s.school)
+   if(s.tighten)clockwise(s.tighten,w)
+   if(s.labels&&amount===1)partLabels(s.labels,w,width)
    if(amount===1)for(const [n,x,y,z,...target] of s.arrows??[]){
      arrow(point(n,x,y,z),point(n,...(target.length===1?[x,y,...target]:target)))
    }

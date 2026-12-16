@@ -4,12 +4,12 @@ from math import cos, radians, sin
 
 import numpy as np
 
-from motion import bite
+from motion import bite, TX, JX, PAD
 
-# Mass properties estimated from the H2D slices for the head (plate 1) and rod (plate 3).
+# Mass properties estimated from the H2D slices for the head (plate 1) and rod (plate 5).
 # Replace these if the head, slicing profile or materials change.
 HEAD_G = 6.733353
-ROD_G = 0.372206
+ROD_G = 0.358204
 X, Z = 14.76136, 0.50506  # head center of mass relative to hinge when closed
 R2 = 347.88053  # mean squared radius from hinge axis, mm²
 TIP_RADIUS = 36
@@ -18,7 +18,7 @@ STEP = 0.0002
 
 def travel_rate(q):
     """Vertical movement of the lifter per radian of head rotation."""
-    return (28 - 7.65 * sin(q)) / cos(q) ** 2
+    return (TX - JX - PAD - 5.4 * sin(q)) / cos(q) ** 2
 
 
 def max_lag(rpm, drag, rod=0):

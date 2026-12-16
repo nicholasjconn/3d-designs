@@ -1,8 +1,8 @@
 # Reef Run
 
-[Try the guard fastener](print/Guard-fit.3mf) · [Watch removal](index.html#guard) · [Read the load assessment](Load-check.md)
+**Hand-cranked ocean automaton · 34 printed parts · no hardware · 298 × 210 × 63 mm**
 
-[Build guide](Assembly.pdf) · [3D viewer](index.html) · [Step through the build](assembly.html) · [24-second film](Reef-Run.mp4) · [Bambu H2D project](print/Reef-Run-H2D.3mf) · [STLs and fit tests](print/parts.zip)
+[Open the 3D viewer](index.html) · [Print the five plates](#print-on-the-h2d) · [Assembly PDF](Assembly.pdf) · [Interactive guide](assembly.html) · [24-second film](Reef-Run.mp4)
 
 [![A shark chasing three orange fish around a coral island](viewer/cover.jpg)](Reef-Run.mp4)
 
@@ -19,20 +19,99 @@ are flush inlays on the rotating crank disk. Use the base, rotating
 Water wheel, crank, guard and screws from this set together. The film shows the original drive
 and guard.
 
-**Prototype · 298 × 210 × 63 mm · 34 printed parts · no hardware.**
-The shark has ivory eye rings. The design has passed digital motion checks and all four plates have been
-sliced. The first physical print, assembled fit and retention are still untested.
+**Prototype for supervised demonstration.** The crank grip and loose mouth
+lifter worked on a physical print. The lifter can fall out if the base is
+inverted. Keep the base level when moving it. Long-term retention and
+durability have not been established. See the [load assessment](Load-check.md).
 
-## Matching parts
+## Start here
 
-This is the reinforced version. For an upgrade from the preceding version
-with stops on **both** pivots, keep the Lagoon base, Water wheel, Crank,
-Body, upper Shark, Lifter, Reef and six starfish screws. Replace the
-following parts to get all the reinforcements.
+1. Extract the whole archive and open **index.html** in a browser with WebGL 2.
+   Keep both HTML files beside the viewer and print folders. Everything works
+   offline. Pause, scrub through a lap or choose **Cams** to see the mechanism.
+2. Scroll to **Print plates**. Open files 01–05 as separate projects in Bambu
+   Studio and slice at 100%. The table below lists the spool changes.
+3. Sort the 34 parts on page 2 of the [booklet](Assembly.pdf). Follow the
+   18 steps in the booklet or use the arrow keys in the [interactive guide](assembly.html).
+   Each tray shows the parts to add. Compare the fitted view before continuing.
 
-- Plate 1 · Jaw, Hinge, Shoulder, Tail, Elbow, Follower and all three Guides.
-- Plate 2 · Both Mount screws, all three Runners and all three Wakes.
-- Plate 3 · Guard and all three Minnows.
+Choose **Rotate** or **Pan** to change how dragging works. Shift-drag, right-drag
+or move two fingers together to pan in Rotate mode. Scroll or pinch to zoom.
+**Expand** opens a larger plate view. **Reset** recenters it.
+
+**Adult assembly and supervised demonstration only.** The screws come out completely.
+Check the shoulder and tail screws before use. Small parts can come loose. Keep away from children who mouth parts. Keep fingers clear of
+the jaws, slots and crank gap. Turn the crank only with the guard fully seated.
+Stop if any part binds, cracks, lifts or comes loose. This prototype has no
+toy safety certification.
+
+## Print on the H2D
+
+Use two standard 0.4 mm hotends and a textured PEI plate. The projects use
+0.20 mm Standard, four walls and PLA. The rounded end of the mouth lifter
+uses **0.10 mm layers**. Keep the supplied orientation and layer profile.
+Each 3MF contains one editable plate without machine G-code.
+
+| Open as a project | Left external spool | Right AMS | Time | Total |
+| --- | --- | --- | ---: | ---: |
+| [01 · Shark and base](print/01-Shark-and-Base.3mf) | Dark Blue | Jade White, support | 6 h 30 min | 268.0 g |
+| [02 · Water and crank](print/02-Water-and-Crank.3mf) | Turquoise | Jade White, orange, support | 4 h 38 min | 160.2 g |
+| [03 · Guard and six starfish screws](print/03-Guard-and-Screws.3mf) | Desert Tan | Turquoise, orange | 2 h 35 min | 78.5 g |
+| [04 · Center island](print/04-Center-Island.3mf) | Orange | Desert Tan, turquoise | 1 h 25 min | 31.8 g |
+| [05 · Three fish and mouth lifter](print/05-Fish-and-Lifter.3mf) | Orange | Dark Blue, Jade White | 1 h 41 min | 25.7 g |
+
+Bambu Studio 02.09.02.65 estimates **16 h 49 min and 564.2 g** including
+startup and 34 AMS changes. Allow extra time for four plate swaps and
+three left-spool changes. Check the mapping on each file. The H2D profile
+includes a support material slot even on jobs with no support paths.
+
+| Filament including purge and tower | Estimated use |
+| --- | ---: |
+| Dark Blue Matte | 264.3 g |
+| Turquoise Basic | 156.7 g |
+| Desert Tan Matte | 95.2 g |
+| Jade White Basic | 25.3 g |
+| Mandarin Orange Matte | 21.4 g |
+| Support for PLA/PETG (GFS05) | 1.3 g |
+
+Approximate toolpath usage is 518.3 g of parts, 0.64 g of supports,
+0.24 g of brims, 18.5 g of purge and 26.3 g of prime towers. Allow a
+little extra for startup and handling. The [viewer](index.html#plates)
+marks each tower footprint in coral.
+
+- **01 and 02** need automatic Tree Slim supports. Use regular PLA for trees
+  and Bambu Support for PLA/PETG only for the interface. Keep zero top Z
+  distance, zero top interface spacing, Rectilinear Interlaced and independent
+  support layer height off. Leave the flushing volumes intact. Remove supports
+  from the lower jaw, under the crank and in the two mount recesses in Water.
+- **01** keeps the six threaded holes clear. Leave the four support overrides
+  on the three Guides and Follower. **02** keeps the crank shells together.
+- **03** prints the guard face down and the six screws head down. **04** uses
+  the same sand color on the island. **05** uses white for stripes and the
+  lifter. Mark the middle fish while it is on the plate. Its key is offset.
+- **05** prints the small flat end of the pin on a 5 mm brim. Trim the brim.
+  At step 15, turn the pin over and drop it through the jaw **round end down**.
+  The dome rides on the base ramp. Never glue the pin in place.
+
+### Replacement parts
+
+Already have the reinforced one-piece jaw? Keep it and the other reinforced
+parts. Only the lifter geometry changed. To replace a missing pin or switch
+back from a split jaw, open [Pins and Jaw](print/optional/Pins-and-Jaw.3mf).
+This optional project uses two walls and is excluded from the build totals.
+
+| Replacement plate | Left external spool | Right AMS | Time | Total |
+| --- | --- | --- | ---: | ---: |
+| 1 · Three loose lifters, two spares | Unused | Jade White | 15 min | 1.17 g |
+| 2 · One-piece lower jaw | Dark Blue | Jade White, support | 39 min | 9.87 g |
+
+### Matching parts
+
+If upgrading from the earlier design with stops on both pivots, keep the
+Lagoon base, Water wheel, Crank, Body, upper Shark, Reef and six starfish
+screws. Use the reinforced Jaw, Hinge, Shoulder, Tail, Elbow, Follower and
+Guides from 01, Mount screws, Runners and Wakes from 02, Guard from 03 and
+the Minnows and rounded lifter from 05.
 
 Always pair the shorter rear Follower with the new Tail. The earlier
 follower is too long for this pocket. Use complete matching fish sets,
@@ -43,14 +122,14 @@ matching small flat screwdriver. Use light fingertip pressure. Back off
 at the first sign of binding. A seating shoulder limits travel but cannot
 prevent damage from excess torque.
 
-## First print · about 31 minutes and 14 g of PLA
+### Optional guard fit test · about 31 minutes and 14 g of PLA
 
-Open [Guard-fit.3mf](print/Guard-fit.3mf) as a project and slice at 100%.
+Open [Guard-fit.3mf](print/optional/Guard-fit.3mf) as a project and slice at 100%.
 This separate one-spool trial prints one screw and matching sections of the
 base and guard. For a material-specific check, assign navy to the socket
-and white to both the seat and screw. The estimate is for one spool.
+and Desert Tan to both the seat and screw. The estimate is for one spool.
 The trial uses the complete knob shape in one color. The full project adds
-the flush orange starfish on the ivory face.
+the flush orange starfish on the sand-colored face.
 
 1. Turn the thin seat over so the step underneath nests on the socket.
    Match the outside curves and check that the faces sit flat.
@@ -62,88 +141,6 @@ the flush orange starfish on the ivory face.
    strands or a flared first layer before changing clearances. The full
    rim, repeated loads and the different colors still need their own tests.
 
-## Start here
-
-1. Extract the complete package. Open `index.html` locally in a recent browser
-   with WebGL 2. Pause and scrub through the lap, or select **Cams** to see
-   what the pins do underneath. Scroll down to inspect all four print plates
-   in print order. Each plate shows estimated time, total weight and filament
-   use by color and feed. Keep the `viewer` folder beside both HTML files.
-2. Open the 3MF in Bambu Studio **as a project**. Check the nozzle and slot
-   assignments below, then slice and review each plate. The file contains
-   editable plates without machine G-code.
-3. Follow the [illustrated booklet](Assembly.pdf) or open `assembly.html` and
-   use the arrow keys or step picker. Each tray shows the new parts. Follow the
-   red arrows and compare the fitted view before moving on.
-
-Choose **Rotate** or **Pan** to change what dragging does in any view.
-Shift-drag, right-drag or move two fingers together to pan in Rotate mode.
-Scroll or pinch to zoom. **Expand** opens a larger view of an individual
-plate. Turn it over to see the bottom of the print. **Reset** recenters it.
-
-**Adult assembly and supervised demonstration only.** The screws come out completely.
-Check the shoulder and tail screws before use. Small parts can come loose. Keep away from children who mouth parts. Keep fingers clear of
-the jaws, slots and crank gap. Turn the crank only with the guard fully seated.
-Stop if any part binds, cracks, lifts or comes loose. This prototype has no
-toy safety certification.
-
-## Print on the H2D
-
-Open the four-plate project at 100% scale. Use the textured PEI plate,
-two standard 0.4 mm hotends and 0.20 mm Standard with four wall loops.
-Keep one model color on the left spool. Feed the remaining colors and
-Bambu Support for PLA/PETG (GFS05) through the right AMS. Check the
-mapping after each spool change. The fourth plate uses only model PLA.
-
-Check plate 1 before printing. All six threaded openings should be empty.
-If pins appear inside the openings, reopen the updated project and slice
-again. Keep the pins outside the base outline if rearranging the plate.
-
-| Plate and parts | Left | Right AMS | Time | Total |
-| --- | --- | --- | ---: | ---: |
-| 1 · Lagoon, shark and guides | Dark blue | White, support | 6 h 30 min | 268.0 g |
-| 2 · Water, crank, mounts, runners and wakes | Turquoise | White, orange, support | 4 h 37 min | 160.0 g |
-| 3 · Guard, screws, fish and lifter | White | Dark blue, turquoise, orange, support | 4 h 16 min | 103.1 g |
-| 4 · Reef | Orange | White, turquoise | 1 h 25 min | 30.9 g |
-
-Bambu Studio 02.09.02.62 estimates **16 h 48 min and 562.0 g** across
-the four plates. Times are rounded individually. Allow extra time for
-three plate changes and reloading the left spool. The estimate includes
-36 AMS changes and 222 nozzle switches.
-
-| Filament including purge and tower | Estimated use |
-| --- | ---: |
-| Dark Blue Matte (navy) | 265.4 g |
-| Turquoise Basic (aqua) | 156.8 g |
-| Jade White Basic (ivory) | 108.1 g |
-| Mandarin Orange Matte | 30.0 g |
-| Support for PLA/PETG | 1.65 g |
-
-Allow extra filament beyond these estimates. The parts use about 514.5 g.
-Tree supports use 0.65 g including 0.11 g of interface material. Purge uses 19.8 g and
-prime towers use 27.1 g. The [plate viewer](index.html#plates)
-marks each tower footprint in coral.
-
-- Keep automatic Tree Slim supports enabled. Use regular PLA for the trees
-  and the special support filament only for the interface. The project uses
-  zero top Z distance, zero top interface spacing, Rectilinear Interlaced,
-  and independent support layer height off. Leave the flushing volumes intact.
-- Remove the accessible supports in the lower jaw on plate 1, under the
-  crank and in the two mount recesses in Water on plate 2, and under the
-  lifter foot on plate 3. The reef, all fish parts and the upper jaw
-  have no support paths in this slice. Keep the automatic brims on the
-  narrow upright screws and remove them after printing.
-- Keep the project support overrides on the three Guides and Follower.
-  Their small slots have sloping roofs. When importing STLs, turn support
-  off on those four parts only. Leave the crank shells together and print
-  the guard face down and the six starfish screws head down.
-- Number the fish in order of increasing Y on plate 3. The middle fish is
-  offset inward on its wake. The three Guides, runners and wakes are
-  interchangeable within each type. The two Mount screws are identical.
-- All four slices completed without plate warnings. The CLI tool-change
-  parser flagged T1001, T65535 and T65279 in the stock machine start/end
-  commands. Review the slice with the installed H2D preset before sending it.
-
 ### Printing from STL instead
 
 Extract `print/parts.zip`. Print each of the 34 files under `STL/` once in its
@@ -151,6 +148,9 @@ supplied orientation. Load them as separate objects. For multicolor printing,
 replace a whole STL with the files in its matching `AMS/` folder. Import that
 folder together as **one object with multiple parts** to preserve alignment,
 then assign colors by filename. Leave space for the prime tower.
+For the lifter, use a 0.20 mm first layer and a 5 mm outer brim with no gap.
+Reduce layer height from 0.20 mm at 18.2 mm to 0.10 mm at 18.6 mm and keep
+0.10 mm to the top. Leave supports off for the lifter.
 
 ## First-fit checks
 
@@ -161,12 +161,12 @@ at the tail pivot and 0.55 mm clearance above the body at the shoulder.
 Check for free swing at both joints. Do not tighten away the clearance.
 
 Check the grip on its own. The radial gap is 0.45 mm. The grip should spin and
-stay captive. Check the upper head after step 20 on a level surface. It should
+stay captive. Check the upper head after step 17 on a level surface. It should
 fall freely to a small gap above the lower lip. Never force a tight joint.
 
 ### Fitting the guard
 
-With the small gear and spinner already on the post, follow steps 16 and 17.
+With the small gear and spinner already on the post, follow steps 13 and 14.
 The stepped rim locates the guard. Seat it flat before starting any screws.
 Start all six, then finger-tighten opposite pairs in turn. Stop when the
 heads touch. Do not use the screws to pull a bowed or misaligned guard down.
@@ -184,7 +184,7 @@ the handle catches or the gear teeth rub.
    Keep the wheels still while open.
 4. Refit the guard and all six screws before turning the handle again.
 
-See [the last page of the booklet](Assembly.pdf#page=24) or choose **Remove
+See [the last page of the booklet](Assembly.pdf#page=21) or choose **Remove
 guard** in the 3D viewer. The animation moves all screws together for
 clarity. On the print, release them individually.
 
@@ -195,16 +195,16 @@ the full base. Keep the tail screw seated when transferring the assembled body a
 
 - **Shark** — Follow steps 1–7 using Water-sector in place of Water. Lower it
   over the post on Cam-sector with both pins in the groove, then do steps
-  18–20. Keep the deck level and sweep about 24° each way by hand from the
+  15–17. Keep the deck level and sweep about 24° each way by hand from the
   middle. Check the tail joints, the sliding rod and the gravity return.
 - **Fish** — Use Fish-sector in place of Water-sector on the same Cam-sector.
-  Fit set 1 using steps 8–11. Center the narrow wedge on the wider wedge, with
+  Fit set 1 using step 8. Center the narrow wedge on the wider wedge, with
   its guide in the groove. Sweep 30° each way by hand for a full cycle.
 
 For the full build, set the shoulder 45° counterclockwise from the crank axis
 and seat all five hanging pins in the groove. **The lower jaw goes on first. Fit the guard before the upper head.**
-Secure all six screws. Install the lifter flat end down,
-then fit the upper head, hinge screw and reef. Turn slowly through two full crank turns each way.
+Secure all six screws. Install the plate 5 lifter with the rounded end down.
+Then fit the upper head, hinge screw and reef. Turn slowly through two full crank turns each way.
 Check that the reef stays fixed and the fish, shark and grip move freely.
 
 ## Rebuild and check the design
@@ -225,25 +225,25 @@ Edit the geometry in [build.py](cad/build.py), [crank.py](cad/crank.py) and [fas
 [motion.py](cad/motion.py) defines the cam and linkage positions.
 The exporter writes `build/parts.zip` and `build/scene.js`. After checking a
 revision, update `print/parts.zip` and `viewer/scene.js` together. Recreate
-and verify the Bambu plates separately. The exporter leaves both 3MF projects, the film
+and verify the Bambu plates separately. The exporter leaves the 3MF projects, the film
 and PDF unchanged.
 
 Both HTML pages use the same geometry. Assembly cameras, arrows and text live
 in [steps.js](viewer/steps.js).
 The [plate viewer](viewer/plates.js) reuses
-the same geometry with placements from the H2D project and material estimates
-from its Studio slice. Refresh those values when changing the layout or slice.
+the same geometry with placements from the H2D projects and material estimates
+from their Studio slices. Refresh those values when changing the layout or slice.
 
 To refresh the PDF, serve this directory with
 `python3 -m http.server 8000 --bind 127.0.0.1`, open
 `http://127.0.0.1:8000/assembly.html?print` in Chromium and wait for the title
-**Ready to print**. Save all 24 pages as landscape US Letter at 100%, with
+**Ready to print**. Save all 21 pages as landscape US Letter at 100%, with
 background graphics, zero margins and browser headers and footers disabled.
 
 The checks cover nominal motion, clearances, thread travel, guard removal and disconnected layer starts.
 The gravity simulation uses the four-wall sliced head mass of 6.73 g. It
 predicts a smooth return at 0.50 N·mm of hinge resistance through 120 crank
-rpm. At 0.80 N·mm the head-only model lags by 0.88 mm at 120 rpm. These are sensitivity tests
+rpm. At 0.80 N·mm the head-only model lags by 0.94 mm at 120 rpm. These are sensitivity tests
 on a level base with no rebound. Real friction and wear need physical testing.
 Update the mass properties if changing the head or slicing settings.
 
@@ -254,6 +254,6 @@ install Git LFS and run `git lfs pull --include="reef-run/Reef-Run.mp4"` from
 the repository root if the film is a text pointer. The standalone download
 includes the playable video.
 
-Original work is covered by the [repository license](../LICENSE).
+Original work by nicholasjconn is covered by the [CC BY-NC 4.0 license](../LICENSE).
 The bundled Three.js and OrbitControls code is distributed under the
 [MIT license](viewer/THREE-LICENSE.txt).

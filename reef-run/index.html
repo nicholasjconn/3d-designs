@@ -17,7 +17,7 @@ h2{font:bold clamp(32px,4vw,45px)/1.1 Georgia;margin:5px 0;letter-spacing:-.04em
 #total{font-weight:700;font-size:20px;color:#126767}
 #beds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .bed,dialog{background:white;border:1px solid #d7e3df;border-radius:22px;padding:18px;color:inherit}
-.bed h3,dialog h3{margin:4px 0 15px;letter-spacing:-.03em}
+.bed .file{display:inline-block;margin-top:14px;font-size:14px}.bed h3,dialog h3{margin:4px 0 15px;letter-spacing:-.03em}
 .surface{height:auto;aspect-ratio:1.14;background:linear-gradient(155deg,#f1f9f7,#deefec);border-radius:14px;overflow:hidden}
 .surface canvas{width:100%;height:100%}
 .tools{margin-top:10px}
@@ -40,19 +40,19 @@ body:has(dialog[open]){overflow:hidden}#plates .fine{margin-top:16px}
 @media(max-width:620px){.manual{text-align:center;font-size:13px;gap:6px}.tools button{font-size:12px;padding:9px}.bed,dialog{padding:12px}table{font-size:12px}#plates{margin:24px 0}#total{font-size:17px}}
 </style>
 </head>
-<body><main><header><div><small>HAND-CRANKED AUTOMATON</small><h1>Reef Run</h1></div><div class="links"><a href="assembly.html">Build guide</a><a href="Assembly.pdf">PDF</a><a href="Reef-Run.mp4">Film</a><a href="print/Reef-Run-H2D.3mf" download>H2D project</a><a href="print/parts.zip" download>STLs</a></div></header>
+<body><main><header><div><small>HAND-CRANKED AUTOMATON</small><h1>Reef Run</h1></div><div class="links"><a href="assembly.html">Build guide</a><a href="Assembly.pdf">PDF</a><a href="Reef-Run.mp4">Film</a><a href="#plates">H2D plates</a><a href="print/parts.zip" download>STLs</a></div></header>
 <div id="panel"><nav><button aria-pressed="true">Chase</button><button>Overhead</button><button>Gears</button><button>Cams</button><button>Crank</button><button>Shark close-up</button><button>Remove guard</button></nav>
 <div id="stage"></div><div id="status">Loading the reef…</div><p id="hint">Drag to look around. Use the slider to turn the crank.</p>
 <div class="manual"><div class="drag" id="mainDrag"></div><span>Shift-drag or use two fingers to pan. Scroll or pinch to zoom.</span></div>
 <footer><button id="play">Pause</button><label for="slider">One lap</label><input id="slider" type="range" min="0" max="360" step=".1" value="254"><button id="reset">Reset</button></footer></div>
-<p class="fine"><b>Reinforced prototype.</b> Pair the shortened rear follower with this tail and use the new fish sets together. The shoulder screw seats on the wheel and the tail screw seats on the body. Both stops leave room for the joints to swing. Each fish is fastened from below. Six orange starfish mark the thumbscrews that hold the guard. <a href="assembly.html#23">Removal guide</a> · <a href="print/Guard-fit.3mf" download>Try one screw first (31 min · 14 g)</a>. Test retention before handling. The film shows the earlier mechanism.</p>
+<p class="fine"><b>Reinforced prototype.</b> Pair the shortened rear follower with this tail and use the new fish sets together. The shoulder screw seats on the wheel and the tail screw seats on the body. Both stops leave room for the joints to swing. Each fish is fastened from below. Six orange starfish mark the thumbscrews that hold the guard. <a href="assembly.html#20">Removal guide</a> · <a href="print/optional/Guard-fit.3mf" download>Try one screw first (31 min · 14 g)</a>. Test retention before handling. The film shows the earlier mechanism.</p>
 <section id="plates" aria-labelledby="platesTitle">
-<small>Bambu Lab H2D &nbsp; / &nbsp; 0.4 mm nozzles &nbsp; / &nbsp; 0.20 mm layers &nbsp; / &nbsp; 4 walls</small>
+<small>Bambu Lab H2D &nbsp; / &nbsp; 0.4 mm nozzles &nbsp; / &nbsp; 0.20 mm layers · 0.10 mm pin tip &nbsp; / &nbsp; 4 walls</small>
 <div class="heading"><h2 id="platesTitle">Print plates</h2><span id="total"></span></div>
-<p>Use the left spool for <b>dark blue → turquoise → white → orange</b> on plates 1–4. Load the other colors in the right AMS. Reserve one AMS slot for Bambu Support for PLA/PETG on plates 1–3. Keep Tree Slim enabled with the saved per-part overrides. Use support filament only at the interface.</p>
+<p>Open each numbered file as a project in Bambu Studio. Use <b>dark blue → turquoise → desert tan → orange → orange</b> on the left. Load the other colors in the right AMS. Plates 1 and 2 need Tree Slim supports with Bambu Support for PLA/PETG at the interface.</p>
 <p class="fine">The coral square marks the prime tower footprint. Rotate plate 3 underneath to see the starfish and guard artwork.</p>
 <div id="beds"></div>
-<p class="fine">Bambu Studio estimates include 514.5 g of parts, 0.65 g of supports and 46.9 g of purge and prime towers. There are 36 AMS changes and 222 nozzle switches. The 20 mm grid shows the parts without supports. Allow extra time for plate and spool changes.</p>
+<p class="fine">The five plates include all 34 parts. The <a href="print/optional/Pins-and-Jaw.3mf" download>spare pins and jaw</a> are optional. Install the loose pin rounded end down and keep the base level. The 20 mm grid shows the parts without supports. Allow extra time for plate and spool changes.</p>
 <dialog id="detail" aria-labelledby="plateName"><h3 id="plateName"></h3></dialog>
 </section>
 <article><section><h3>Wiggle</h3><p>Two hinged sections follow the same winding groove. The middle of the shark bends first, then the tail flicks around. Two clockwise turns make one lap.</p></section>
@@ -139,7 +139,7 @@ function view(m){
  for(const obj of objects){
   const n=obj.name
   obj.visible=m===5?n!=='Crank':m===4?n==='Crank':m===3?['Lagoon','Elbow','Follower','Lifter'].includes(n)||n.startsWith('Guide-'):m===2?n!=='Guard'&&!n.startsWith('Lock-'):true
-  if(m===3)obj.material.color.set(n==='Lagoon'?'#305577':n==='Lifter'?'#fff5dc':n.startsWith('Guide')?'#4ae6ea':'#ff773c')
+  if(m===3)obj.material.color.set(n==='Lagoon'?'#305577':n==='Lifter'?'#ffffff':n.startsWith('Guide')?'#4ae6ea':'#ff773c')
   else obj.material.color.set(obj.userData.color)
  }
  document.querySelector('#hint').textContent=['Use the slider to turn the crank by hand.','Watch the three fish weave in and out.','Guard hidden. The small gear turns twice for each lap.','Orange pins drive the body and tail. Aqua pins steer the fish. The ivory rod opens the mouth.','The crab sits flush in the crank disk. Turn it over to see the captive orange grip.','Handle hidden for a clear view. Scrub the slider to see each bite.','Stop anywhere in the lap. Unscrew the six starfish counterclockwise, set them aside, then lift straight up.'][m]

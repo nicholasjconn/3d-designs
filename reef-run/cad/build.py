@@ -2,6 +2,7 @@
 
 from math import *
 import numpy as np
+import trimesh as tm
 from manifold3d import Manifold as M, CrossSection as C, FillRule, OpType, Mesh
 from crank import crank, turn
 from fastener import thread, drive_slot, thumbscrew, socket_tool, SEAT, TOP
@@ -191,7 +192,7 @@ def starfish(x, y, size):
     )
 
 
-# Print a spotted orange sea star flush with each ivory knob. All
+# Print a spotted orange sea star flush with each sand-colored knob. All
 # five rays follow the finger grips, regardless of tightening angle.
 screw = thumbscrew()
 mark = starfish(0, 0, 10.7).rotate(3)
@@ -202,7 +203,7 @@ badge = slab(mark, TOP+6.6, TOP+7.3)
 for i, (x,y) in enumerate(anchors,1):
     name = "Lock-" + str(i)
     masters[name] = screw.translate((x,y,0))
-    add(name, "fixed", ("ivory", (screw - badge).translate((x,y,0))),
+    add(name, "fixed", ("sand", (screw - badge).translate((x,y,0))),
         ("orange", (screw ^ badge).translate((x,y,0))), flip=True)
 
 # Center each star and its two strokes in the gap between neighboring
@@ -222,7 +223,7 @@ masters["Guard"] = cover
 add(
     "Guard",
     "fixed",
-    ("ivory", cover - inset - direction),
+    ("sand", cover - inset - direction),
     ("aqua", cover ^ inset),
     ("orange", cover ^ direction),
     flip=True,
@@ -292,7 +293,7 @@ def dial_mask(profile):
 
 shell, foam_marks = crab()
 masters["Crank"] = M.compose([wheel, grip])
-dial, accents = paint(wheel, [("ivory", dial_mask(foam_marks)),
+dial, accents = paint(wheel, [("white", dial_mask(foam_marks)),
                                ("orange", dial_mask(shell))])
 bottom,cap=grip.split_by_plane((0,0,-1),-27.2)
 assert bottom.bounding_box()[5]<27.21
@@ -431,14 +432,16 @@ axle -= drive_slot(2.05).translate((0,0,-13.75))
 axle = put(axle.rotate((-90,0,0)), JX, 0, 0, JZ)
 add("Hinge", "sea", ("navy", put(axle, P, 0, HEAD, 18.1)), rotation=(90, HEAD, 0))
 
-# Rounded top, flat foot with small lead-in on the cam end.
-
-rod = turn([(0, 3.65), (1.45, 3.65), (2.25, 4.45), (2.25, 22.25), (0, 22.25)]) + ball(
-    0, 0, 22.25, 2.25
-)
-add("Lifter", "lift", ("ivory", put(rod, px, py)))
+# Print the small head pad on the bed and the round cam foot at the top.
+arc = np.linspace(0, pi / 2, 49)[:-1]
+profile = [(0, 0), (PAD, 0), (FOOT, 2.30)]
+profile.extend((FOOT * cos(t), 18.6 + FOOT * sin(t)) for t in arc)
+pin = tm.creation.revolve(profile + [(0, 20.85)], sections=96)
+rod = M(Mesh(pin.vertices.astype("f"), pin.faces.astype("uint32")))
+rod = rod.rotate((180, 0, 0)).translate((0, 0, 24.5))
+add("Lifter", "lift", ("white", put(rod, px, py)), flip=True)
 masters["Jaw"] = put(jaw, P, 0, HEAD, 18.1)
-jaw, lower = paint(jaw, [("ivory", box(25, 62, -21, 21, -1, 6))])
+jaw, lower = paint(jaw, [("white", box(25, 62, -21, 21, -1, 6))])
 creature("Jaw", "sea", [("navy", jaw)] + lower, P, 0, HEAD)
 head = skull
 # Inlaid eyes and white glints, swept gill slits and a curved mouth.
@@ -470,7 +473,7 @@ teeth = sumall(
 )
 masters["Shark"] = put(head, P, 0, HEAD, 18.1)
 iris = pair(ball(41, 11.6, 10.7, 3.7)) - pair(ball(41, 13, 11, 2.85))
-head, marks = paint(head, [("ivory", glint + teeth + iris)])
+head, marks = paint(head, [("white", glint + teeth + iris)])
 creature("Shark", "bite", [("navy", head)] + marks, P, 0, HEAD)
 # The shoulder rocks on a deck stud. A lower tongue carries the second hinge.
 trunk = flat(
@@ -491,7 +494,7 @@ trunk = trunk.trim_by_plane((1, 0, 0), -L)
 trunk += cyl(6.85, 0, 4.6, -L)
 trunk -= cyl(4.22, -1, 30) + thread(3.31, ELBOW_PITCH, 4.6, .27).translate((-L,0,0))
 masters["Body"] = put(trunk, 0, 0, 0, 18.1)
-trunk, trim = paint(trunk, [("ivory", box(-40, 20, -20, 20, -1, 2.8))])
+trunk, trim = paint(trunk, [("white", box(-40, 20, -20, 20, -1, 2.8))])
 creature("Body", "body", [("navy", trunk)] + trim)
 # Tail lies above the tongue, printed flat. Its upper pin doubles as a cam follower.
 tail = flat(
@@ -527,7 +530,7 @@ rear_socket = thread(2.87, REAR_PITCH, rear_depth, .25)
 rear_socket += roof(3.16,2.15).translate((0,0,rear_depth))
 tail -= rear_socket.translate((-R,0,0)) + cyl(4.52, -1, 25)
 masters["Tail"] = put(tail, 0, 0, 0, 23.2)
-tail, patch = paint(tail, [("ivory", box(-40, 20, -20, 20, -1, 2.25))])
+tail, patch = paint(tail, [("white", box(-40, 20, -20, 20, -1, 2.25))])
 creature("Tail", "tail", [("navy", tail)] + patch, z=23.2)
 # The smooth 8.36 mm journal seats on the body tongue at z=22.7.
 # Its 12.5 mm length leaves 1 mm of travel for the 11.5 mm tail hub.
@@ -607,7 +610,7 @@ for i, (deg, off) in enumerate(SCHOOL):
             curls += ribbon(6, 0, 5 + 2 * j, 0.82, -49, 49).rotate(
                 180 if sign < 0 else 0
             )
-    wake, whitecaps = paint(wake, [("ivory", slab(curls, 19.25, 20))])
+    wake, whitecaps = paint(wake, [("white", slab(curls, 19.25, 20))])
     add(name, group, ("aqua", wake), *whitecaps)
     name = "Minnow-" + n
     # Blend a flat landing into the belly without moving the eyes or stripes.
@@ -617,7 +620,7 @@ for i, (deg, off) in enumerate(SCHOOL):
     landing = put(pad + tab_pad,-off,.95,0).rotate((0,0,-90))
     minnow = (fish + landing) - put(belly,-off,.95,0,-19.85).rotate((0,0,-90))
     orange, bands = paint(minnow, [
-        ("ivory", dot + stripes), ("navy", pair(ball(7.4,4.8,6.8,2.05)))
+        ("white", dot + stripes), ("navy", pair(ball(7.4,4.8,6.8,2.05)))
     ])
     masters[name] = put(minnow, off, -0.95, 90, 19.85)
     creature(name, group, [("orange", orange)] + bands, off, -0.95, 90, 19.85)
@@ -657,7 +660,7 @@ for deg, r, length in [
             + [polar(rr - 0.65, radians(t)) for t, rr in zip(a[::-1], radii[::-1])]
         )
 masters["Water"] = deck
-surface, lines = paint(deck, [("ivory", slab(foam, 17.5, 18.2))])
+surface, lines = paint(deck, [("white", slab(foam, 17.5, 18.2))])
 add("Water", "sea", ("aqua", surface), *lines)
 
 
@@ -730,7 +733,7 @@ masters["Reef"] = put(island, 0, 0, 0, 18.8)
 creature(
     "Reef",
     "fixed",
-    [("ivory", sand), ("orange", ornaments), ("aqua", grass)],
+    [("sand", sand), ("orange", ornaments), ("aqua", grass)],
     0,
     0,
     0,
@@ -756,7 +759,7 @@ add("Fish-sector", "test", ("aqua", sample_fish))
 # the step, thread start, seating face and a little of the locating rim.
 die = cyl(18, -1, 25, *anchors[2])
 add("Socket-test","test",("navy",base ^ die))
-add("Seat-test","test",("ivory",cover ^ die),flip=True)
+add("Seat-test","test",("sand",cover ^ die),flip=True)
 
 # Optional flat driver for the small slots. The short blade prints in XY.
 handle = C.batch_hull([disk(3,0,5),disk(7,0,17)])

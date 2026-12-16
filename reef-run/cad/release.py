@@ -12,7 +12,8 @@ from manifold3d import Manifold as M
 palette = {
     "navy": "#122f50",
     "aqua": "#26bfca",
-    "ivory": "#fff5dc",
+    "white": "#ffffff",
+    "sand": "#e8dbb7",
     "orange": "#ff773c",
 }
 
