@@ -1,25 +1,27 @@
 # 3D designs
 
-Original parametric designs, printable models and practical build notes.
+Original, printable mechanisms by Nick Conn. Each project includes its design files and build notes.
 
-Each project has its own folder, CAD source and parameters. Generated models,
-sliced projects and local print evidence live in ignored `build/` directories.
-Use a committed source revision and retain the exact project sent to the printer
-when making a physical prototype.
+## [Reef Run](reef-run/)
 
-## Projects
+[![Reef Run, a hand-cranked shark chasing three fish around a coral island](reef-run/viewer/cover.jpg)](reef-run/)
 
-- [Filament drybox](filament-drybox/README.md): a passive spool holder with a
-  bearing-supported spindle, removable through-wall crank, filament outlet and
-  two removable desiccant boxes.
-- [Lift-off crank feeder](lift-off-feeder/README.md), the canonical manual
-  filament feeder for the drybox. It has a removable crank head, a keyed drive
-  wheel, and a separate screw lid for storage.
+Two turns of the crank send the shark on a full lap. Its tail beats, its mouth
+opens and three little fish weave around the reef. All 34 parts print in PLA,
+including the gears, screws and spinning grip.
+
+[Explore the mechanism](reef-run/) · [Print files](reef-run/print/) · [Assembly guide (PDF)](reef-run/Assembly.pdf)
+
+## Filament storage
+
+- [Filament drybox](filament-drybox/) — A bearing-supported spindle, removable crank and two desiccant boxes.
+- [Lift-off crank feeder](lift-off-feeder/) — A removable crank head and drive wheel with a screw lid for storage.
 
 ## Tools
 
-CAD uses Python 3.12 and CadQuery 2.8.0. Install project dependencies in a local
-virtual environment:
+Reef Run has [separate build instructions](reef-run/cad/).
+The feeder and drybox projects use Python 3.12 and CadQuery 2.8.0. Install their
+dependencies in a local virtual environment.
 
 ```sh
 python3 -m venv .venv

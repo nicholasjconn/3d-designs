@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reef Run · Assembly</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{--ink:#112f4d;--teal:#007879;--pale:#e3f4f2;margin:0;background:#eef5f4;font-family:system-ui,sans-serif;color:var(--ink);line-height:1.38}
+nav,.actions,.strip,.tray,.bits{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{max-width:1160px;margin:14px auto;padding:0 16px;justify-content:space-between}
+a,button,select{font:650 14px system-ui;text-decoration:none;border:none;border-radius:22px;color:var(--ink);padding:10px 16px;background:white;cursor:pointer}button:disabled{opacity:.38;cursor:default}button:last-child{background:var(--ink);color:white}select{max-width:240px}
+.page{background:white;max-width:1130px;margin:0 auto 20px;box-shadow:0 7px 24px #15314d0a;padding:3%;border-radius:20px;display:flex;flex-direction:column}
+.strip{font-size:13px;font-weight:800;letter-spacing:.12em;color:var(--teal);text-transform:uppercase;justify-content:space-between}
+.strip b{color:var(--ink)}.bar{height:5px;border-radius:8px;background:#deeeed;margin:12px 0 20px}.bar div{height:100%;border-radius:8px;background:#ed642f}
+.heading{display:flex;gap:18px;align-items:center}h1,h2,p{margin:0}h1{font:700 clamp(28px,4.4vw,45px)/1.06 Georgia;letter-spacing:-.035em}
+.badge,.repeat{display:inline-flex;justify-content:center;align-items:center;background:var(--ink);color:white;font:bold 34px system-ui;min-width:70px;height:65px;border-radius:17px}
+.repeat{margin-left:auto;color:var(--teal);background:var(--pale)}
+.tray{margin:16px 0 20px;padding:10px 14px;background:#f4f7fa;border-radius:14px;min-height:84px}
+.bits{flex:1;flex-wrap:nowrap;font-weight:bold;line-height:1.24;min-width:160px}
+.bits img{width:72px;height:64px;object-fit:contain}.bits small{display:block;margin-top:4px;color:var(--teal);font-size:13px;font-weight:600}
+.main{display:grid;grid-template-columns:1.95fr 1fr;gap:26px;align-items:stretch;flex:1}
+figure{margin:0;position:relative;background:linear-gradient(155deg,#f4fbfb,#d3eeef);border-radius:18px;display:flex;align-items:center;overflow:hidden}
+figure img,aside img,.hero{display:block;width:100%}aside{display:flex;flex-direction:column;gap:12px;font-size:18px}
+aside img{object-fit:contain;min-height:0;max-height:208px;background:#f3f6f9;border-radius:14px}
+h2{color:var(--teal);font-size:13px;letter-spacing:.13em;text-transform:uppercase}
+.note{font-size:16px;color:#254a61;border-left:4px solid #f58143;padding-left:12px}
+.start{background:linear-gradient(153deg,#fffaf0,#e2f7f5)}.start h1{font-size:clamp(52px,8vw,86px)}
+.start p{font-size:19px;max-width:850px}.start img{height:auto;max-height:440px;object-fit:contain}
+.intro{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.intro div{background:#fff9;padding:14px;border-radius:14px}.intro p{margin-top:6px;font-size:16px}
+.catalog{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}.catalog .bits{display:block;background:#f4f7fa;text-align:center;padding:6px;border-radius:10px;min-width:0;font-size:16px}.catalog .bits img{height:84px;width:100%}
+.lower{margin-top:14px;font-size:15px}.hint{font-size:16px;line-height:1.5}.brand{font:bold 23px Georgia;letter-spacing:-.04em}
+@media screen and (max-width:760px){nav{gap:8px}.actions{gap:5px;justify-content:space-between;width:100%}select{max-width:53vw}a,button,select{font-size:12px;padding:9px}.page{padding:16px}.strip{font-size:10px}.main,.intro{display:block}aside{padding-top:12px;font-size:16px}.bits{font-size:14px;min-width:118px}.bits img{width:48px;height:48px}.badge,.repeat{min-width:46px;font-size:22px;height:46px;border-radius:12px}.tray{margin:12px 0;min-height:50px}.catalog{grid-template-columns:repeat(3,1fr)}.catalog .bits{font-size:13px}.catalog .bits img{height:60px}.start p{font-size:16px}.intro div{margin-top:8px}.heading{gap:10px}.bar{margin:10px 0}}
+@page{size:11in 8.5in;margin:0}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{background:white}nav{display:none}.page{width:11in;height:8.49in;max-width:none;border-radius:0;box-shadow:none;margin:0;break-after:page;padding:34px 43px}.page:last-child{break-after:auto}.start h1{font-size:78px}.main{grid-template-columns:1.85fr 1fr}figure img{max-height:484px;object-fit:contain}aside{font-size:18px;line-height:1.36}aside img{height:190px}.catalog .bits img{height:70px;display:block}.catalog{gap:8px}.lower{margin-top:10px}h1{font-size:43px}}
+</style></head><body>
+<nav><div class="actions"><span class="brand">Reef Run</span><a href="index.html">3D model</a><a href="Assembly.pdf">PDF</a></div>
+<div class="actions"><button id="prev">← Back</button><select aria-label="Step"></select><button id="next">Next →</button></div></nav>
+<main>Preparing the illustrations…</main>
+<script src="viewer/three.js"></script><script src="viewer/scene.js"></script><script src="viewer/model.js"></script>
+<script src="viewer/plates.js"></script><script src="viewer/steps.js"></script><script src="viewer/illustrate.js"></script>
+<script>
+async function start(){
+ const draw=await illustrator(),main=document.querySelector('main'),select=document.querySelector('select')
+ const pad=n=>String(n).padStart(2,'0')
+ const trayCache={}
+ function icon(n){
+   const single=n.replace(/-[123]$/,'-1')
+   return trayCache[single]??=draw({show:[single],dir:[single==='Minnow-1'?90:-30,single.startsWith('Lock-')?58:27]},0,235,180)
+ }
+ function tray(names){
+   const groups=new Map()
+   for(const n of names){
+     const k=n.split('-')[0];if(!groups.has(k))groups.set(k,[])
+     groups.get(k).push(n)
+   }
+   return [...groups].map(([label,list])=>{
+     const name=list.length===1?list[0]:list.length+' × '+(label==='Lock'?'Starfish':label)
+     const range=list.length>1?' · '+list[0].slice(-1)+'–'+list.at(-1).slice(-1):''
+     return '<div class="bits"><img alt="" src="'+icon(list[0])+'"><span>'+name+'<small>Plate '+plate(list[0])+range+'</small></span></div>'
+   }).join('')
+ }
+ function strip(label,r){return '<div class="strip"><b>Reef Run &nbsp; / &nbsp; '+label+'</b><span>'+r+'</span></div>'}
+ function page(i){
+   const el=document.createElement('section');el.className='page'
+   if(i===0){
+     el.classList.add('start')
+     el.innerHTML=strip('Assembly','34 parts · '+(steps.length-1)+' steps + service')+'<h1>Reef Run</h1><p>A hand-cranked chase around a coral reef</p><img class="hero" alt="The finished toy" src="'+draw(cover,0,1900,880)+'"><div class="intro"><div><h2>01 &nbsp; Print</h2><p>Print files 1–5 at 100%. Remove supports on plates 1 and 2. Keep the middle fish marked.</p></div><div><h2>02 &nbsp; Assemble</h2><p>Follow the red arrows. The smaller picture shows the result. Check each moving joint before continuing.</p></div><div><h2>03 &nbsp; Check</h2><p>Adult assembly and supervision. Small parts can detach. Keep fingers clear of moving joints. Stop if a part binds or comes loose.</p></div></div>'
+   }else if(i===1){
+     el.innerHTML=strip('Inventory','Count all 34 parts')+'<div class="bar"></div><h1>Sort the parts</h1><div class="catalog">'+tray([...whole].sort((a,b)=>plate(a)-plate(b)))+'</div><p class="lower">Pictures are not to scale. Elbow is the longest slotted screw (33 mm). Shoulder has the widest slotted cap (12 mm). Hinge has the smallest. Follower is uncapped. Guide has a collar. Both Mount screws are identical.</p><p class="lower">The crank gear and grip print together. Keep them captive. The spare pins and fit samples are extra. Keep the base level so the loose mouth lifter stays in place.</p>'
+   }else{
+     const s=steps[i-2],n=i-1
+     const trayText=tray(s.take)||'<div class="hint">'+s.hint+'</div>'
+     const thumbnail=s.inset?draw({show:s.show,...s.inset},0,800,480):s.sectionView?'viewer/lock.svg':s.service?draw({show:s.show,dir:[-90,89.99],world:true},0,800,570):s.marks?draw({show:['Lagoon',...loaded],dir:[-90,89.99],world:true},0,800,540):draw(s,0,800,600)
+     el.innerHTML=strip(s.section,s.service?'After assembly':'Step '+pad(n)+' / '+(steps.length-1))+'<div class="bar"><div style="width:'+Math.min(100,n*100/(steps.length-1))+'%"></div></div><div class="heading"><b class="badge">'+pad(n)+'</b><h1>'+s.title+'</h1>'+(s.repeat?'<span class="repeat">'+s.repeat+'</span>':'')+'</div><div class="tray">'+trayText+'</div><div class="main"><figure><img alt="'+s.title+'" src="'+draw(s,1,1640,1230)+'"></figure><aside><p>'+s.do+'</p><h2>'+(s.inset?s.inset.title:s.sectionView?'Through the rim':s.service?'All six screws out':s.marks?'Wheel position':'After fitting')+'</h2><img alt="Fitted view" src="'+thumbnail+'"><p class="note">'+s.check+'</p></aside></div>'
+   }
+   return el
+ }
+ const names=['Start','Parts',...steps.map((s,i)=>pad(i+1)+' · '+s.title)]
+ select.innerHTML=names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')
+ const prev=document.querySelector('#prev'),next=document.querySelector('#next')
+ function show(n){
+   n=Number.isInteger(n)?Math.max(0,Math.min(n,names.length-1)):0
+   select.value=n;prev.disabled=n===0;next.disabled=n===names.length-1
+   main.replaceChildren(page(n));window.scrollTo(0,0)
+   history.replaceState(null,'','#'+n)
+ }
+ prev.onclick=()=>show(+select.value-1);next.onclick=()=>show(+select.value+1);select.onchange=()=>show(+select.value)
+ document.addEventListener('keydown',e=>{if(e.target!==select&&['ArrowRight','ArrowLeft'].includes(e.key))show(+select.value+(e.key==='ArrowRight'?1:-1))})
+ if(location.search==='?print'){
+   main.replaceChildren(...names.map((_,i)=>page(i)))
+   await Promise.all([...document.images].map(img=>img.decode()))
+   document.title='Ready to print'
+ }else show(Number(location.hash.slice(1))||0)
+}
+start().catch(e=>{document.querySelector('main').textContent='Open Assembly.pdf for the illustrated guide. '+e.message;console.error(e)})
+</script></body></html>
